@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { api } from "../api.js";
-import { useAuth } from "../auth.jsx";
-import { useI18n } from "../i18n.jsx";
-import { Logo, Msg, useRun } from "../ui.jsx";
+import { api } from "./api.js";
+import { useAuth } from "./auth.jsx";
+import { useI18n } from "./i18n.jsx";
+import { Logo, Msg, useRun } from "./ui.jsx";
 
 export default function Login() {
   const { t } = useI18n();
