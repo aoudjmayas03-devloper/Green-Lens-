@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../api.js";
-import { useAuth } from "../auth.jsx";
-import { useI18n } from "../i18n.jsx";
-import { Spinner } from "../ui.jsx";
+import { api } from "./api.js";
+import { useAuth } from "./auth.jsx";
+import { useI18n } from "./i18n.jsx";
+import { Spinner } from "./ui.jsx";
 
 function Gate({ children }) {
   const { user, ready } = useAuth();
