@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { api } from "../api.js";
-import { useI18n } from "../i18n.jsx";
-import { Spinner } from "../ui.jsx";
+import { api } from "./api.js";
+import { useI18n } from "./i18n.jsx";
+import { Spinner } from "./ui.jsx";
 
 const PAGE = 20;
 
