@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { api } from "../api.js";
-import { useI18n } from "../i18n.jsx";
-import { MapView, Spinner } from "../ui.jsx";
+import { api } from "./api.js";
+import { useI18n } from "./i18n.jsx";
+import { MapView, Spinner } from "./ui.jsx";
 
 export default function MapPage() {
   const { t, et, lang } = useI18n();
