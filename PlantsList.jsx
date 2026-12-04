@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api } from "../api.js";
-import { useAuth } from "../auth.jsx";
-import { useI18n } from "../i18n.jsx";
+import { api } from "./api.js";
+import { useAuth } from "./auth.jsx";
+import { useI18n } from "./i18n.jsx";
 import { Msg, Spinner, useRun } from "../ui.jsx";
 
 const HABITS = ["tree", "shrub", "herb", "grass", "climber", "succulent", "aquatic", "other"];
