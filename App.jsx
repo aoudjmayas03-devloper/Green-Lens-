@@ -1,16 +1,19 @@
+
 import { HashRouter, NavLink, Route, Routes, Link } from "react-router-dom";
 import { AuthProvider } from "./auth.jsx";
 import { LANGS, LangProvider, useI18n } from "./i18n.jsx";
 import { Icon, Logo } from "./ui.jsx";
-import Home from "./pages/Home.jsx";
-import Scan from "./pages/Scan.jsx";
-import Result from "./pages/Result.jsx";
-import Plants from "./pages/Plants.jsx";
-import PlantDetail from "./pages/PlantDetail.jsx";
-import MapPage from "./pages/MapPage.jsx";
-import Account from "./pages/Account.jsx";
-import { Favorites, History } from "./pages/Lists.jsx";
-import Credits from "./pages/Credits.jsx";
+
+import Home from "./Home.jsx";
+import Scan from "./Scan.jsx";
+import Result from "./Result.jsx";
+import Plants from "./Plants.jsx";
+import PlantDetail from "./PlantDetail.jsx";
+import MapPage from "./MapPage.jsx";
+import Account from "./Account.jsx";
+import { Favorites, History } from "./Lists.jsx";
+import Credits from "./Credits.jsx";
+
 
 function Header() {
   const { lang, setLang } = useI18n();
