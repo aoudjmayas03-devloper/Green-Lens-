@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { api } from "../api.js";
-import { useAuth } from "../auth.jsx";
-import { useI18n } from "../i18n.jsx";
-import { Msg, Spinner, useRun } from "../ui.jsx";
+import { api } from "./api.js";
+import { useAuth } from "./auth.jsx";
+import { useI18n } from "./i18n.jsx";
+import { Msg, Spinner, useRun } from "./ui.jsx";
 
 const HABITS = ["tree", "shrub", "herb", "grass", "climber", "succulent", "aquatic", "other"];
 const ORIGINS = ["unknown", "native", "endemic", "introduced", "naturalized", "cultivated"];
