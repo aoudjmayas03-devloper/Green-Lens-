@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../api.js";
-import { useAuth } from "../auth.jsx";
-import { useI18n } from "../i18n.jsx";
-import { Spinner } from "../ui.jsx";
-import GoogleButton, { GOOGLE_CLIENT_ID } from "../google.jsx";
+import { api } from "./api.js";
+import { useAuth } from "./auth.jsx";
+import { useI18n } from "./i18n.jsx";
+import { Spinner } from "./ui.jsx";
+import GoogleButton, { GOOGLE_CLIENT_ID } from "./google.jsx";
 
 const OTP_SECONDS = 300;
 
