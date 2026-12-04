@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { api } from "../api.js";
-import { useAuth } from "../auth.jsx";
-import { useI18n } from "../i18n.jsx";
-import { Spinner } from "../ui.jsx";
+import { api } from "./api.js";
+import { useAuth } from "./auth.jsx";
+import { useI18n } from "./i18n.jsx";
+import { Spinner } from "./ui.jsx";
 
 const MAX = 5;
 const ORGANS = ["auto", "leaf", "flower", "fruit", "bark", "habit", "other"];
