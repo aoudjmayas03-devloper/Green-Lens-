@@ -1,4 +1,4 @@
-import { useI18n } from "../i18n.jsx";
+import { useI18n } from "./i18n.jsx";
 
 export default function Credits() {
   const { t } = useI18n();
