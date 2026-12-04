@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useI18n } from "../i18n.jsx";
-import { Logo } from "../ui.jsx";
+import { useI18n } from "./i18n.jsx";
+import { Logo } from "./ui.jsx";
 
 export default function Home() {
   const { t } = useI18n();
