@@ -11,6 +11,7 @@ from app.core.config import get_settings
 from app.core.ratelimit import limiter
 from app.db.models import IdentificationJob, Plant
 from app.db.session import get_db
+from app.services.botanical_research import research_candidates
 from app.services.images import ImageError, sanitize
 from app.services.provider import PlantNetProvider, ProviderError, get_provider
 from app.services.storage import LocalStorage, get_storage
@@ -116,6 +117,7 @@ def identify(
             )
         ).all()
         matched = {n.lower(): i for n, i in rows}
+    research = research_candidates(names) if s.app_env != "test" else {}
     job.candidates = [
         {
             "scientific_name": c.scientific_name,
@@ -126,6 +128,7 @@ def identify(
             "plant_id": str(matched[c.scientific_name.lower()])
             if c.scientific_name.lower() in matched
             else None,
+            "research": research.get(c.scientific_name.lower()),
         }
         for c in result.candidates
     ]

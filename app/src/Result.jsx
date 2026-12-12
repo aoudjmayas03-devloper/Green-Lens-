@@ -6,7 +6,7 @@ import { useI18n } from "./i18n.jsx";
 import { Spinner } from "./ui.jsx";
 
 function ReportForm({ jobId, onDone }) {
-  const { t, et } = useI18n();
+  const { t, et, lang } = useI18n();
   const [kind, setKind] = useState("wrong_identification");
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
@@ -53,7 +53,7 @@ export default function Result() {
   const { id } = useParams();
   const { state } = useLocation();
   const nav = useNavigate();
-  const { t, et } = useI18n();
+  const { t, et, lang } = useI18n();
   const { user } = useAuth();
   const [data, setData] = useState(state || null);
   const [err, setErr] = useState("");
@@ -65,6 +65,12 @@ export default function Result() {
     if (id) api(`/identifications/${id}`).then(setData).catch((e) => setErr(et(e)));
     else nav("/scan", { replace: true });
   }, []); // eslint-disable-line
+
+  const researchLabels = lang === "ar"
+    ? { title: "تحقق من المصادر العلمية", accepted: "الاسم المقبول", family: "الفصيلة", rank: "الرتبة", algeria: "سجلات الرصد في الجزائر", unavailable: "تعذر جلب البيانات الآن؛ يمكنك فتح المصادر للبحث." }
+    : lang === "fr"
+      ? { title: "Vérification des sources botaniques", accepted: "Nom accepté", family: "Famille", rank: "Rang", algeria: "Observations enregistrées en Algérie", unavailable: "Données momentanément indisponibles ; consultez les sources." }
+      : { title: "Botanical source check", accepted: "Accepted name", family: "Family", rank: "Rank", algeria: "Recorded occurrences in Algeria", unavailable: "Data temporarily unavailable; open the sources to search." };
 
   async function deleteImages() {
     try {
@@ -95,6 +101,24 @@ export default function Result() {
             <div className="bar" role="img" aria-label={`${t("res_confidence")} ${Math.round(c.score * 100)}%`}>
               <span style={{ width: `${Math.max(2, Math.round(c.score * 100))}%` }} />
             </div>
+            {c.research && (
+              <section className="research card" aria-label={researchLabels.title}>
+                <strong>{researchLabels.title}</strong>
+                {c.research.matched ? (
+                  <div className="small">
+                    {c.research.accepted_name && <p>{researchLabels.accepted}: <em>{c.research.accepted_name}</em></p>}
+                    {c.research.family && <p>{researchLabels.family}: {c.research.family}</p>}
+                    {c.research.rank && <p>{researchLabels.rank}: {c.research.rank}</p>}
+                    {c.research.algeria_occurrences !== null && c.research.algeria_occurrences !== undefined && <p>{researchLabels.algeria}: {c.research.algeria_occurrences}</p>}
+                  </div>
+                ) : <p className="muted small">{researchLabels.unavailable}</p>}
+                <div className="row">
+                  {(c.research.sources || []).map((source) => (
+                    <a key={source.name} href={source.url} target="_blank" rel="noreferrer">{source.name}</a>
+                  ))}
+                </div>
+              </section>
+            )}
             <div className="cand-foot">
               <span className="muted small">{t("res_confidence")}: {Math.round(c.score * 100)}%</span>
               {c.in_database && c.plant_id
