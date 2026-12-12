@@ -28,7 +28,10 @@ services:
     ports: ["8080:80"]
     depends_on: [api]
   admin:
-    build: { context: ., dockerfile: admin/Dockerfile }
+    build:
+      context: .
+      dockerfile: admin/Dockerfile
+      args: { VITE_API_URL: "${PUBLIC_API_URL:-http://localhost:8000}" }
     ports: ["8081:80"]
     depends_on: [api]
 volumes: { pgdata: {}, uploads: {} }
