@@ -53,7 +53,7 @@ export default function Result() {
   const { id } = useParams();
   const { state } = useLocation();
   const nav = useNavigate();
-  const { t, et } = useI18n();
+  const { t, et, lang } = useI18n();
   const { user } = useAuth();
   const [data, setData] = useState(state || null);
   const [err, setErr] = useState("");
