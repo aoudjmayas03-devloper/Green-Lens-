@@ -1,7 +1,9 @@
 FROM node:20-alpine AS build
-WORKDIR /workspace
-COPY admin/package*.json ./admin/
+WORKDIR /workspace/app
+COPY app/package*.json ./
+RUN npm install --no-audit --no-fund
 WORKDIR /workspace/admin
+COPY admin/package*.json ./
 RUN npm install --no-audit --no-fund
 COPY admin/ ./
 COPY app/src /workspace/app/src
