@@ -3,30 +3,32 @@ services:
     image: postgres:16
     restart: unless-stopped
     env_file: .env
-    ports:
-      - "127.0.0.1:5432:5432"
-    volumes:
-      - ./pgdata:/var/lib/postgresql/data
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
       retries: 10
-
   api:
-    build: ./backend
+    build: { context: ./backend, dockerfile: Dockerfile }
     restart: unless-stopped
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       UPLOAD_DIR: /srv/uploads
-    depends_on:
-      db:
-        condition: service_healthy
-    ports:
-      - "8000:8000"
-    volumes:
-      - uploads:/srv/uploads
-
-volumes:
-  uploads:
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["8000:8000"]
+    volumes: ["uploads:/srv/uploads"]
+  app:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+      args: { VITE_API_URL: "${PUBLIC_API_URL:-http://localhost:8000}", VITE_GOOGLE_CLIENT_ID: "${VITE_GOOGLE_CLIENT_ID:-}" }
+    ports: ["8080:80"]
+    depends_on: [api]
+  admin:
+    build: { context: ., dockerfile: admin/Dockerfile }
+    ports: ["8081:80"]
+    depends_on: [api]
+volumes: { pgdata: {}, uploads: {} }
