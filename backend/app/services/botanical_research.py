@@ -59,7 +59,7 @@ def research_species(scientific_name: str) -> dict:
             )
             occurrences = client.get(
                 f"{GBIF_API}/occurrence/search",
-                params={"taxon_key": taxon_key, "country": "DZ", "limit": 0},
+                params={"taxonKey": taxon_key, "country": "DZ", "limit": 0},
             )
             occurrences.raise_for_status()
             result["algeria_occurrences"] = occurrences.json().get("count", 0)
