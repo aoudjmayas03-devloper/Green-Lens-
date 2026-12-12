@@ -11,8 +11,8 @@ from app.core.config import get_settings
 from app.core.ratelimit import limiter
 from app.db.models import IdentificationJob, Plant
 from app.db.session import get_db
-from app.services.images import ImageError, sanitize
 from app.services.botanical_research import research_candidates
+from app.services.images import ImageError, sanitize
 from app.services.provider import PlantNetProvider, ProviderError, get_provider
 from app.services.storage import LocalStorage, get_storage
 
