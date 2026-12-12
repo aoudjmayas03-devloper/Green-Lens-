@@ -26,14 +26,14 @@ class ReportStatusIn(BaseModel):
 @router.get("/ai/stats")
 def ai_stats(ctx: AuthContext = READ, db: Session = DB):
     by_status = dict(
-        db.execute(select(IdentificationJob.status, func.count()).group_by(IdentificationJob.status))
+        db.execute(select(IdentificationJob.status, func.count()).group_by(IdentificationJob.status)).all()
     )
     errors = dict(
         db.execute(
             select(IdentificationJob.error_code, func.count())
             .where(IdentificationJob.error_code.is_not(None))
             .group_by(IdentificationJob.error_code)
-        )
+        ).all()
     )
     avg_ms = db.scalar(select(func.avg(IdentificationJob.duration_ms)))
     since = utcnow() - timedelta(hours=24)
