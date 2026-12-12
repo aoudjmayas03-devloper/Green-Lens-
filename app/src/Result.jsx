@@ -6,7 +6,7 @@ import { useI18n } from "./i18n.jsx";
 import { Spinner } from "./ui.jsx";
 
 function ReportForm({ jobId, onDone }) {
-  const { t, et } = useI18n();
+  const { t, et, lang } = useI18n();
   const [kind, setKind] = useState("wrong_identification");
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
@@ -66,7 +66,7 @@ export default function Result() {
     else nav("/scan", { replace: true });
   }, []); // eslint-disable-line
 
-  async function deleteImages() {
+  const researchLabels = lang === "ar"\n    ? { title: "تحقق من المصادر العلمية", accepted: "الاسم المقبول", family: "الفصيلة", rank: "الرتبة", algeria: "سجلات الرصد في الجزائر", unavailable: "تعذر جلب البيانات الآن؛ يمكنك فتح المصادر للبحث." }\n    : lang === "fr"\n      ? { title: "Vérification des sources botaniques", accepted: "Nom accepté", family: "Famille", rank: "Rang", algeria: "Observations enregistrées en Algérie", unavailable: "Données momentanément indisponibles ; consultez les sources." }\n      : { title: "Botanical source check", accepted: "Accepted name", family: "Family", rank: "Rank", algeria: "Recorded occurrences in Algeria", unavailable: "Data temporarily unavailable; open the sources to search." };\n\n  async function deleteImages() {
     try {
       await api(`/identifications/${data.job_id}/images`, { method: "DELETE" });
       setData({ ...data, images_kept: false });
@@ -95,7 +95,7 @@ export default function Result() {
             <div className="bar" role="img" aria-label={`${t("res_confidence")} ${Math.round(c.score * 100)}%`}>
               <span style={{ width: `${Math.max(2, Math.round(c.score * 100))}%` }} />
             </div>
-            <div className="cand-foot">
+            {c.research && (\n              <section className="research card" aria-label={researchLabels.title}>\n                <strong>{researchLabels.title}</strong>\n                {c.research.matched ? (\n                  <div className="small">\n                    {c.research.accepted_name && <p>{researchLabels.accepted}: <em>{c.research.accepted_name}</em></p>}\n                    {c.research.family && <p>{researchLabels.family}: {c.research.family}</p>}\n                    {c.research.rank && <p>{researchLabels.rank}: {c.research.rank}</p>}\n                    {c.research.algeria_occurrences !== null && c.research.algeria_occurrences !== undefined && <p>{researchLabels.algeria}: {c.research.algeria_occurrences}</p>}\n                  </div>\n                ) : <p className="muted small">{researchLabels.unavailable}</p>}\n                <div className="row">\n                  {(c.research.sources || []).map((source) => (\n                    <a key={source.name} href={source.url} target="_blank" rel="noreferrer">{source.name}</a>\n                  ))}\n                </div>\n              </section>\n            )}\n            <div className="cand-foot">
               <span className="muted small">{t("res_confidence")}: {Math.round(c.score * 100)}%</span>
               {c.in_database && c.plant_id
                 ? <Link className="btn btn-sm" to={`/plants/${c.plant_id}`}>{t("res_view_card")}</Link>
