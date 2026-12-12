@@ -12,12 +12,13 @@ jobs:
       - run: pytest -q
   frontend:
     runs-on: ubuntu-latest
-    strategy:
-      matrix: { dir: [app, admin] }
+    strategy: { matrix: { dir: [app, admin] } }
     defaults: { run: { working-directory: "${{ matrix.dir }}" } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm install
+      - if: matrix.dir == 'admin'
+        run: npm install --prefix ../app
       - run: npm run build

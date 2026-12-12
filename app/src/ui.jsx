@@ -1,6 +1,26 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useI18n } from "./i18n.jsx";
+
+export function Msg({ err, ok }) {
+  const { t } = useI18n();
+  return <>{err && <p className="error" role="alert">{err}</p>}{ok && <p className="ok" role="status">{t(ok)}</p>}</>;
+}
+
+export function useRun() {
+  const { et, t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [ok, setOk] = useState("");
+  async function run(operation, successKey = "") {
+    setBusy(true); setErr(""); setOk("");
+    try { const result = await operation(); if (successKey) setOk(t(successKey)); return result; }
+    catch (error) { setErr(et(error)); return null; }
+    finally { setBusy(false); }
+  }
+  return { run, busy, err, ok };
+}
 
 export function Logo({ size = 28 }) {
   // Œil (lentille) dont l'iris contient une feuille.

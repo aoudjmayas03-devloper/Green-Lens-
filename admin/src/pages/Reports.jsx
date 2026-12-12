@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { api } from "./api.js";
-import { useAuth } from "./auth.jsx";
-import { useI18n } from "./i18n.jsx";
-import { Msg, Spinner, useRun } from "./ui.jsx";
+import { api } from "../../../app/src/api.js";
+import { useAuth } from "../../../app/src/auth.jsx";
+import { useI18n } from "../../../app/src/i18n.jsx";
+import { Msg, Spinner, useRun } from "../../../app/src/ui.jsx";
 
 export default function Reports() {
   const { t, et } = useI18n();

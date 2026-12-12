@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { api } from "../api.js";
-import { useI18n } from "../i18n.jsx";
-import { Spinner } from "../ui.jsx";
+import { api } from "../../../app/src/api.js";
+import { useI18n } from "../../../app/src/i18n.jsx";
+import { Spinner } from "../../../app/src/ui.jsx";
 
 const PAGE = 50;
 

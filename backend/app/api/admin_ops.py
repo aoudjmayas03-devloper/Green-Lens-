@@ -140,7 +140,7 @@ def analytics(ctx: AuthContext = READ, db: Session = DB):
     now = utcnow()
     week = now - timedelta(days=7)
     day = now - timedelta(hours=24)
-    by_status = dict(db.execute(select(Plant.status, func.count()).group_by(Plant.status)))
+    by_status = dict(db.execute(select(Plant.status, func.count()).group_by(Plant.status)).all())
     return {
         "users_total": db.scalar(select(func.count()).select_from(User)),
         "users_7d": db.scalar(select(func.count()).select_from(User).where(User.created_at >= week)),
