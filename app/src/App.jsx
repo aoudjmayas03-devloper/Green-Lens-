@@ -9,7 +9,6 @@ import Scan from "./Scan.jsx";
 import Result from "./Result.jsx";
 import PlantDetail from "./PlantDetail.jsx";
 import MapPage from "./MapPage.jsx";
-import Account from "./Account.jsx";
 import { Favorites, History } from "./Lists.jsx";
 import Credits from "./Credits.jsx";
 
@@ -44,7 +43,6 @@ function BottomNav() {
         <span className="scan-label">{t("nav_scan")}</span>
       </NavLink>
       <NavLink to="/map" className={cls}><Icon name="map" /><span>{t("nav_map")}</span></NavLink>
-      <NavLink to="/account" className={cls}><Icon name="user" /><span>{t("nav_account")}</span></NavLink>
     </nav>
   );
 }
@@ -64,7 +62,6 @@ export default function App() {
                 <Route path="/result/:id" element={<Result />} />
                 <Route path="/plants/:id" element={<PlantDetail />} />
                 <Route path="/map" element={<MapPage />} />
-                <Route path="/account" element={<Account />} />
                 <Route path="/favorites" element={<Favorites />} />
                 <Route path="/history" element={<History />} />
                 <Route path="/credits" element={<Credits />} />
