@@ -108,7 +108,8 @@ def identify(
     job.duration_ms = int((time.monotonic() - t0) * 1000)
     job.model_version = result.model_version
 
-    names = [c.scientific_name.lower() for c in result.candidates]
+    candidates = result.candidates[:1]
+    names = [c.scientific_name.lower() for c in candidates]
     matched: dict[str, uuid.UUID] = {}
     if names:
         rows = db.execute(
@@ -130,9 +131,9 @@ def identify(
             else None,
             "research": research.get(c.scientific_name.lower()),
         }
-        for c in result.candidates
+        for c in candidates
     ]
-    top = result.candidates[0].score if result.candidates else 0.0
+    top = candidates[0].score if candidates else 0.0
     job.status = "succeeded" if top >= s.ident_medium else "uncertain"
     if keep:
         keys = []
