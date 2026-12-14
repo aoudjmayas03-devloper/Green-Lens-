@@ -1,4 +1,6 @@
 import uuid
+
+import httpx
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -203,4 +205,105 @@ def map_points(
             }
             for r, p in rows
         ],
+    }
+
+
+@map_router.get("/gbif")
+def gbif_map_points(
+    name: str = Query(min_length=3, max_length=200),
+    limit: int = Query(default=200, ge=1, le=300),
+):
+    """Return georeferenced GBIF occurrences for a searched plant taxon."""
+    query = name.strip()
+    if len(query) < 3:
+        raise HTTPException(status_code=422, detail={"code": "name_too_short"})
+
+    try:
+        match_response = httpx.get(
+            "https://api.gbif.org/v1/species/match",
+            params={"name": query},
+            timeout=6.0,
+        )
+        match_response.raise_for_status()
+        match = match_response.json()
+        taxon_key = match.get("usageKey") or match.get("acceptedUsageKey")
+        if not taxon_key or match.get("matchType") == "NONE":
+            return {
+                "type": "FeatureCollection",
+                "features": [],
+                "matched": False,
+                "total": 0,
+                "source": "GBIF",
+            }
+
+        occurrence_response = httpx.get(
+            "https://api.gbif.org/v1/occurrence/search",
+            params={
+                "taxonKey": taxon_key,
+                "hasCoordinate": "true",
+                "limit": limit,
+                "offset": 0,
+            },
+            timeout=10.0,
+        )
+        occurrence_response.raise_for_status()
+        occurrence_data = occurrence_response.json()
+    except (httpx.HTTPError, ValueError, TypeError):
+        raise HTTPException(
+            status_code=502,
+            detail={"code": "gbif_unavailable"},
+        ) from None
+
+    accepted_name = match.get("scientificName") or match.get("canonicalName") or query
+    features = []
+    for record in occurrence_data.get("results", []):
+        latitude = record.get("decimalLatitude")
+        longitude = record.get("decimalLongitude")
+        if latitude is None or longitude is None:
+            continue
+        try:
+            latitude, longitude = float(latitude), float(longitude)
+        except (TypeError, ValueError):
+            continue
+        if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+            continue
+
+        occurrence_id = record.get("key")
+        features.append(
+            {
+                "type": "Feature",
+                "geometry": {
+                    "type": "Point",
+                    "coordinates": [longitude, latitude],
+                },
+                "properties": {
+                    "source": "GBIF",
+                    "scientific_name": accepted_name,
+                    "region": (
+                        record.get("locality")
+                        or record.get("stateProvince")
+                        or record.get("country")
+                    ),
+                    "country": record.get("country"),
+                    "year": record.get("year"),
+                    "basis_of_record": record.get("basisOfRecord"),
+                    "dataset_name": record.get("datasetName"),
+                    "occurrence_id": occurrence_id,
+                    "occurrence_url": (
+                        f"https://www.gbif.org/occurrence/{occurrence_id}"
+                        if occurrence_id
+                        else None
+                    ),
+                },
+            }
+        )
+
+    return {
+        "type": "FeatureCollection",
+        "features": features,
+        "matched": True,
+        "scientific_name": accepted_name,
+        "taxon_key": taxon_key,
+        "total": occurrence_data.get("count", len(features)),
+        "source": "GBIF",
     }

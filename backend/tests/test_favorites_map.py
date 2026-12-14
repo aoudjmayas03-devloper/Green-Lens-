@@ -40,3 +40,61 @@ def test_cannot_favorite_unpublished(client, sender, session_factory):
     token = full_signup(client, sender, "fan2@example.com")
     r = client.put(f"/api/v1/favorites/{pid}", headers=auth(token))
     assert r.status_code == 404
+
+
+def test_gbif_map_returns_global_occurrence_points(client, monkeypatch):
+    from app.api import plants as plants_api
+
+    class FakeResponse:
+        def __init__(self, payload):
+            self.payload = payload
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return self.payload
+
+    responses = iter([
+        FakeResponse({
+            "usageKey": 12345,
+            "scientificName": "Olea europaea L.",
+            "matchType": "EXACT",
+        }),
+        FakeResponse({
+            "count": 2,
+            "results": [
+                {
+                    "key": 987,
+                    "decimalLatitude": 36.75,
+                    "decimalLongitude": 3.05,
+                    "country": "Algeria",
+                    "year": 2024,
+                    "basisOfRecord": "HUMAN_OBSERVATION",
+                    "datasetName": "Test dataset",
+                },
+                {
+                    "key": 988,
+                    "decimalLatitude": None,
+                    "decimalLongitude": None,
+                },
+            ],
+        }),
+    ])
+    monkeypatch.setattr(plants_api.httpx, "get", lambda *args, **kwargs: next(responses))
+
+    response = client.get("/api/v1/map/gbif", params={"name": "Olea europaea"})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["matched"] is True
+    assert data["total"] == 2
+    assert len(data["features"]) == 1
+    feature = data["features"][0]
+    assert feature["geometry"]["coordinates"] == [3.05, 36.75]
+    assert feature["properties"]["source"] == "GBIF"
+    assert feature["properties"]["occurrence_url"] == "https://www.gbif.org/occurrence/987"
+
+
+def test_gbif_map_rejects_short_search(client):
+    response = client.get("/api/v1/map/gbif", params={"name": "ab"})
+    assert response.status_code == 422
