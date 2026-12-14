@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { api } from "./api.js";
 import { useAuth } from "./auth.jsx";
 import { useI18n } from "./i18n.jsx";
-import { Spinner } from "./ui.jsx";
+import { MapView, Spinner } from "./ui.jsx";
 
 function ReportForm({ jobId, onDone }) {
   const { t, et, lang } = useI18n();
@@ -59,12 +59,51 @@ export default function Result() {
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
   const [reporting, setReporting] = useState(false);
+  const [mapPoints, setMapPoints] = useState([]);
+  const [mapLoading, setMapLoading] = useState(false);
+  const [mapAvailable, setMapAvailable] = useState(false);
 
   useEffect(() => {
     if (data) return;
     if (id) api(`/identifications/${id}`).then(setData).catch((e) => setErr(et(e)));
     else nav("/scan", { replace: true });
   }, []); // eslint-disable-line
+
+  const mapScientificName = data?.candidates?.[0]?.scientific_name || "";
+
+  useEffect(() => {
+    let active = true;
+    if (mapScientificName.length < 3) {
+      setMapPoints([]);
+      setMapAvailable(false);
+      return () => { active = false; };
+    }
+    setMapLoading(true);
+    setMapAvailable(false);
+    Promise.allSettled([
+      api(`/map/points?lang=${lang}&q=${encodeURIComponent(mapScientificName)}`),
+      api(`/map/gbif?name=${encodeURIComponent(mapScientificName)}&limit=200`),
+    ]).then((results) => {
+      if (!active) return;
+      const local = results[0].status === "fulfilled" ? (results[0].value.features || []) : [];
+      const global = results[1].status === "fulfilled" ? (results[1].value.features || []) : [];
+      setMapPoints([
+        ...local.map((feature) => ({ ...feature, properties: { ...feature.properties, source: "GreenLens DZ" } })),
+        ...global,
+      ]);
+      setMapAvailable(results.some((result) => result.status === "fulfilled"));
+    }).finally(() => { if (active) setMapLoading(false); });
+    return () => { active = false; };
+  }, [mapScientificName, lang]);
+
+  const mapLabels = {
+    title: t("res_map_title"),
+    loading: t("res_map_loading"),
+    empty: t("res_map_empty"),
+    note: t("res_map_note"),
+    local: t("res_map_local"),
+    global: t("res_map_global"),
+  };
 
   const researchLabels = lang === "ar"
     ? { title: "تحقق من المصادر العلمية", accepted: "الاسم المقبول", family: "الفصيلة", rank: "الرتبة", algeria: "سجلات الرصد في الجزائر", unavailable: "تعذر جلب البيانات الآن؛ يمكنك فتح المصادر للبحث." }
@@ -128,6 +167,22 @@ export default function Result() {
           </li>
         ))}
       </ol>
+      {mapScientificName.length >= 3 && (
+        <section className="card" aria-label={mapLabels.title}>
+          <h3>{mapLabels.title} · <em>{mapScientificName}</em></h3>
+          {mapLoading && <p className="muted small">{mapLabels.loading}</p>}
+          <MapView points={mapPoints} height={300} />
+          {mapAvailable && (
+            <p className="muted small">
+              {mapLabels.local}: {mapPoints.filter((point) => point.properties?.source === "GreenLens DZ").length}
+              {" · "}
+              {mapLabels.global}: {mapPoints.filter((point) => point.properties?.source === "GBIF").length}
+            </p>
+          )}
+          {!mapLoading && mapPoints.length === 0 && <p className="muted small">{mapLabels.empty}</p>}
+          <p className="muted small">{mapLabels.note}</p>
+        </section>
+      )}
       <p className="note">{t("res_disclaimer")}</p>
       {msg && <p className="ok">{msg}</p>}
       {user && data.images_kept && <button className="btn btn-ghost" onClick={deleteImages}>{t("res_delete_images")}</button>}
