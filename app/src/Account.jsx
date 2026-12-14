@@ -241,7 +241,6 @@ function Profile() {
 export default function Account() {
   const { t, et, lang } = useI18n();
   const { user, ready, finish } = useAuth();
-  const [tab, setTab] = useState("login");
   const [challenge, setChallenge] = useState(null);
   const [gerr, setGerr] = useState("");
 
@@ -249,7 +248,7 @@ export default function Account() {
     setGerr("");
     try {
       const r = await api("/auth/google", { method: "POST", json: { credential, language: lang } });
-      if (r.requires_2fa) { setChallenge(r.challenge); setTab("login"); } else await finish(r);
+      if (r.requires_2fa) setChallenge(r.challenge); else await finish(r);
     } catch (e) { setGerr(et(e)); }
   }
   if (!ready) return <div className="page"><Spinner /></div>;
@@ -257,10 +256,6 @@ export default function Account() {
   return (
     <div className="page">
       <h2>{t("acc_title")}</h2>
-      <div className="tabs" role="tablist">
-        <button role="tab" aria-selected={tab === "login"} className={tab === "login" ? "on" : ""} onClick={() => setTab("login")}>{t("login")}</button>
-        <button role="tab" aria-selected={tab === "register"} className={tab === "register" ? "on" : ""} onClick={() => setTab("register")}>{t("register")}</button>
-      </div>
       {!challenge && (
         <>
           <GoogleButton onCredential={onGoogle} />
@@ -268,7 +263,7 @@ export default function Account() {
         </>
       )}
       {gerr && <p className="error" role="alert">{gerr}</p>}
-      {tab === "login" ? <Login challenge={challenge} setChallenge={setChallenge} /> : <Register />}
+      <Login challenge={challenge} setChallenge={setChallenge} />
     </div>
   );
 }
