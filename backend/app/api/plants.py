@@ -156,8 +156,12 @@ map_router = APIRouter(prefix="/map", tags=["map"])
 
 
 @map_router.get("/points")
-def map_points(lang: Lang = "ar", db: Session = Depends(get_db)):  # noqa: B008
-    rows = db.execute(
+def map_points(
+    lang: Lang = "ar",
+    q: str | None = Query(default=None, max_length=100),
+    db: Session = Depends(get_db),  # noqa: B008
+):
+    stmt = (
         select(DistributionRecord, Plant)
         .join(Plant, Plant.id == DistributionRecord.plant_id)
         .where(
@@ -165,8 +169,19 @@ def map_points(lang: Lang = "ar", db: Session = Depends(get_db)):  # noqa: B008
             DistributionRecord.latitude.is_not(None),
             DistributionRecord.longitude.is_not(None),
         )
-        .limit(2000)
-    ).all()
+    )
+    if q and q.strip():
+        pat = f"%{_escape(q.strip().lower())}%"
+        by_name = select(PlantTranslation.plant_id).where(
+            func.lower(PlantTranslation.name).like(pat, escape="\\")
+        )
+        stmt = stmt.where(
+            or_(
+                func.lower(Plant.scientific_name).like(pat, escape="\\")
+                , Plant.id.in_(by_name)
+            )
+        )
+    rows = db.execute(stmt.limit(2000)).all()
     ids = {p.id for _, p in rows}
     trs: dict[uuid.UUID, list[PlantTranslation]] = {i: [] for i in ids}
     if ids:
@@ -183,6 +198,7 @@ def map_points(lang: Lang = "ar", db: Session = Depends(get_db)):  # noqa: B008
                     "scientific_name": p.scientific_name,
                     "name": _display_name(trs[p.id], lang),
                     "region": r.region,
+                    "origin_status": p.origin_status,
                 },
             }
             for r, p in rows
