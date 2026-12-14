@@ -5,8 +5,8 @@ import { useAuth } from "./auth.jsx";
 import { useI18n } from "./i18n.jsx";
 import { MapView, Spinner } from "./ui.jsx";
 
-function ReportForm({ jobId, onDone }) {
-  const { t, et, lang } = useI18n();
+function FeedbackForm({ jobId, onDone }) {
+  const { t, et } = useI18n();
   const [kind, setKind] = useState("wrong_identification");
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
@@ -16,8 +16,7 @@ function ReportForm({ jobId, onDone }) {
 
   async function send(e) {
     e.preventDefault();
-    setBusy(true);
-    setErr("");
+    setBusy(true); setErr("");
     try {
       const fd = new FormData();
       fd.append("kind", kind);
@@ -27,10 +26,7 @@ function ReportForm({ jobId, onDone }) {
       if (file) fd.append("image", file);
       await api("/reports", { method: "POST", form: fd });
       onDone();
-    } catch (e2) {
-      setErr(et(e2));
-      setBusy(false);
-    }
+    } catch (error) { setErr(et(error)); setBusy(false); }
   }
   return (
     <form className="card form" onSubmit={send}>
@@ -42,9 +38,9 @@ function ReportForm({ jobId, onDone }) {
       </select>
       <input value={name} maxLength={200} onChange={(e) => setName(e.target.value)} placeholder={t("rep_name")} />
       <textarea value={note} maxLength={1000} rows={3} onChange={(e) => setNote(e.target.value)} placeholder={t("rep_note")} />
-      <label className="small muted">{t("rep_image")}<input type="file" accept="image/*" onChange={(e) => setFile(e.target.files[0] || null)} /></label>
+      <label className="small muted">{t("rep_image")}<input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} /></label>
       {err && <p className="error" role="alert">{err}</p>}
-      <button className="btn" disabled={busy}>{t("rep_send")}</button>
+      <button className="btn" disabled={busy}>{busy ? t("analyzing") : t("rep_send")}</button>
     </form>
   );
 }
@@ -58,7 +54,10 @@ export default function Result() {
   const [data, setData] = useState(state || null);
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
-  const [reporting, setReporting] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportData, setReportData] = useState(null);
+  const [reportLoading, setReportLoading] = useState(false);
   const [mapPoints, setMapPoints] = useState([]);
   const [mapLoading, setMapLoading] = useState(false);
   const [mapAvailable, setMapAvailable] = useState(false);
@@ -69,17 +68,16 @@ export default function Result() {
     else nav("/scan", { replace: true });
   }, []); // eslint-disable-line
 
-  const mapScientificName = data?.candidates?.[0]?.scientific_name || "";
+  const candidate = data?.certain ? data?.candidates?.[0] : null;
+  const mapScientificName = candidate?.scientific_name || "";
 
   useEffect(() => {
     let active = true;
     if (mapScientificName.length < 3) {
-      setMapPoints([]);
-      setMapAvailable(false);
+      setMapPoints([]); setMapAvailable(false);
       return () => { active = false; };
     }
-    setMapLoading(true);
-    setMapAvailable(false);
+    setMapLoading(true); setMapAvailable(false);
     Promise.allSettled([
       api(`/map/points?lang=${lang}&q=${encodeURIComponent(mapScientificName)}`),
       api(`/map/gbif?name=${encodeURIComponent(mapScientificName)}&limit=200`),
@@ -96,99 +94,107 @@ export default function Result() {
     return () => { active = false; };
   }, [mapScientificName, lang]);
 
-  const mapLabels = {
-    title: t("res_map_title"),
-    loading: t("res_map_loading"),
-    empty: t("res_map_empty"),
-    note: t("res_map_note"),
-    local: t("res_map_local"),
-    global: t("res_map_global"),
-  };
-
-  const researchLabels = lang === "ar"
-    ? { title: "تحقق من المصادر العلمية", accepted: "الاسم المقبول", family: "الفصيلة", rank: "الرتبة", algeria: "سجلات الرصد في الجزائر", unavailable: "تعذر جلب البيانات الآن؛ يمكنك فتح المصادر للبحث." }
-    : lang === "fr"
-      ? { title: "Vérification des sources botaniques", accepted: "Nom accepté", family: "Famille", rank: "Rang", algeria: "Observations enregistrées en Algérie", unavailable: "Données momentanément indisponibles ; consultez les sources." }
-      : { title: "Botanical source check", accepted: "Accepted name", family: "Family", rank: "Rank", algeria: "Recorded occurrences in Algeria", unavailable: "Data temporarily unavailable; open the sources to search." };
+  async function openReport() {
+    setReportOpen((open) => !open);
+    if (reportData || !candidate?.plant_id) return;
+    setReportLoading(true);
+    try { setReportData(await api(`/plants/${candidate.plant_id}`)); }
+    catch (error) { setErr(et(error)); }
+    finally { setReportLoading(false); }
+  }
 
   async function deleteImages() {
     try {
       await api(`/identifications/${data.job_id}/images`, { method: "DELETE" });
       setData({ ...data, images_kept: false });
       setMsg(t("res_images_deleted"));
-    } catch (e) {
-      setErr(et(e));
-    }
+    } catch (error) { setErr(et(error)); }
   }
 
   if (err) return <div className="page"><p className="error">{err}</p></div>;
   if (!data) return <div className="page"><Spinner /></div>;
 
+  const research = candidate?.research;
+  const mapLabels = {
+    title: t("res_map_title"), loading: t("res_map_loading"), empty: t("res_map_empty"),
+    note: t("res_map_note"), local: t("res_map_local"), global: t("res_map_global"),
+  };
+  const noMatch = !candidate;
   return (
     <div className="page">
       <h2>{t("res_title")}</h2>
-      {!data.certain && <p className="banner">{t("res_uncertain")}</p>}
-      {data.candidates.length === 0 && <p className="muted">{t("res_no_candidates")}</p>}
-      <ol className="cands">
-        {data.candidates.map((c, i) => (
-          <li key={c.scientific_name} className={"card cand" + (i === 0 ? " top" : "")}>
-            <div className="cand-head">
-              <strong className="sci">{c.scientific_name}</strong>
-              <span className={`badge lvl-${c.level}`}>{t(`level_${c.level}`)}</span>
-            </div>
-            {c.family && <div className="muted small">{c.family}</div>}
-            <div className="bar" role="img" aria-label={`${t("res_confidence")} ${Math.round(c.score * 100)}%`}>
-              <span style={{ width: `${Math.max(2, Math.round(c.score * 100))}%` }} />
-            </div>
-            {c.research && (
-              <section className="research card" aria-label={researchLabels.title}>
-                <strong>{researchLabels.title}</strong>
-                {c.research.matched ? (
-                  <div className="small">
-                    {c.research.accepted_name && <p>{researchLabels.accepted}: <em>{c.research.accepted_name}</em></p>}
-                    {c.research.family && <p>{researchLabels.family}: {c.research.family}</p>}
-                    {c.research.rank && <p>{researchLabels.rank}: {c.research.rank}</p>}
-                    {c.research.algeria_occurrences !== null && c.research.algeria_occurrences !== undefined && <p>{researchLabels.algeria}: {c.research.algeria_occurrences}</p>}
-                  </div>
-                ) : <p className="muted small">{researchLabels.unavailable}</p>}
-                <div className="row">
-                  {(c.research.sources || []).map((source) => (
-                    <a key={source.name} href={source.url} target="_blank" rel="noreferrer">{source.name}</a>
-                  ))}
-                </div>
-              </section>
-            )}
-            <div className="cand-foot">
-              <span className="muted small">{t("res_confidence")}: {Math.round(c.score * 100)}%</span>
-              {c.in_database && c.plant_id
-                ? <Link className="btn btn-sm" to={`/plants/${c.plant_id}`}>{t("res_view_card")}</Link>
-                : <span className="muted small">{t("res_not_in_db")}</span>}
-            </div>
-          </li>
-        ))}
-      </ol>
-      {mapScientificName.length >= 3 && (
-        <section className="card" aria-label={mapLabels.title}>
-          <h3>{mapLabels.title} · <em>{mapScientificName}</em></h3>
-          {mapLoading && <p className="muted small">{mapLabels.loading}</p>}
-          <MapView points={mapPoints} height={300} />
-          {mapAvailable && (
-            <p className="muted small">
-              {mapLabels.local}: {mapPoints.filter((point) => point.properties?.source === "GreenLens DZ").length}
-              {" · "}
-              {mapLabels.global}: {mapPoints.filter((point) => point.properties?.source === "GBIF").length}
-            </p>
-          )}
-          {!mapLoading && mapPoints.length === 0 && <p className="muted small">{mapLabels.empty}</p>}
-          <p className="muted small">{mapLabels.note}</p>
+      {noMatch ? (
+        <section className="card result-empty" role="status">
+          <h3>{t("res_no_match_title")}</h3>
+          <p>{t("res_no_match_message")}</p>
+          <Link className="btn btn-sun" to="/scan">{t("res_try_again")}</Link>
         </section>
+      ) : (
+        <>
+          <section className="card cand top">
+            <h3 className="sci">{candidate.scientific_name}</h3>
+            {candidate.family && <p className="muted small">{candidate.family}</p>}
+            {candidate.in_database && candidate.plant_id
+              ? <Link className="btn btn-sm" to={`/plants/${candidate.plant_id}`}>{t("res_view_card")}</Link>
+              : <p className="muted small">{t("res_not_in_db")}</p>}
+          </section>
+          {research && (
+            <section className="card research">
+              <h3>{t("res_verified_info")}</h3>
+              {research.matched ? (
+                <dl>
+                  {research.accepted_name && <><dt>{t("res_accepted_name")}</dt><dd><em>{research.accepted_name}</em></dd></>}
+                  {research.family && <><dt>{t("pl_family")}</dt><dd>{research.family}</dd></>}
+                  {research.rank && <><dt>{t("res_taxonomic_rank")}</dt><dd>{research.rank}</dd></>}
+                  {research.algeria_occurrences != null && <><dt>{t("res_algeria_records")}</dt><dd>{research.algeria_occurrences}</dd></>}
+                </dl>
+              ) : <p className="muted small">{t("res_research_unavailable")}</p>}
+              {(research.sources || []).length > 0 && <div className="row">
+                {research.sources.map((source) => <a key={source.name} href={source.url} target="_blank" rel="noreferrer">{source.name}</a>)}
+              </div>}
+            </section>
+          )}
+          <button className="btn btn-sun wide" type="button" onClick={openReport} aria-expanded={reportOpen}>{t("res_report_button")}</button>
+          {reportOpen && (
+            <section className="card full-report">
+              <h3>{t("res_report_title")}</h3>
+              {reportLoading ? <Spinner /> : reportData ? (
+                <>
+                  <p><strong>{t("pl_title")}:</strong> <em>{reportData.scientific_name}</em></p>
+                  {reportData.family && <p><strong>{t("pl_family")}:</strong> {reportData.family}</p>}
+                  {reportData.habit && <p><strong>{t("pl_habit")}:</strong> {t(`habit_${reportData.habit}`)}</p>}
+                  {reportData.origin_status && <p><strong>{t("pl_origin")}:</strong> {t(`origin_${reportData.origin_status}`)}</p>}
+                  {reportData.habitat && <p><strong>{t("pl_habitat")}:</strong> {reportData.habitat}</p>}
+                  {reportData.flowering_months?.length > 0 && <p><strong>{t("pl_flowering")}:</strong> {reportData.flowering_months.join(", ")}</p>}
+                  <h4>{t("pl_names")}</h4>
+                  {reportData.names?.map((item) => <p key={item.lang + item.name}><strong>{item.lang.toUpperCase()}:</strong> {item.name}{item.region ? ` — ${item.region}` : ""}{item.description ? ` · ${item.description}` : ""}</p>)}
+                  <h4>{t("pl_sources")}</h4>
+                  {reportData.sources?.length ? reportData.sources.map((source, index) => <p className="small" key={index}><strong>{source.title}</strong>{source.publisher ? ` — ${source.publisher}` : ""}{source.url ? <> · <a href={source.url} target="_blank" rel="noreferrer">{source.url}</a></> : ""}</p>) : <p className="muted small">{t("res_no_sources")}</p>}
+                  <p className="muted small">{t("pl_disclaimer")}</p>
+                </>
+              ) : <p className="muted small">{t("res_report_partial")}</p>}
+              {!candidate.plant_id && <p className="muted small">{t("res_report_partial")}</p>}
+              {candidate.plant_id && <Link className="btn btn-sm" to={`/plants/${candidate.plant_id}`}>{t("res_open_full_card")}</Link>}
+            </section>
+          )}
+          <section className="card" aria-label={mapLabels.title}>
+            <h3>{mapLabels.title} · <em>{mapScientificName}</em></h3>
+            {mapLoading && <p className="muted small">{mapLabels.loading}</p>}
+            <MapView points={mapPoints} height={300} />
+            {mapAvailable && <p className="muted small">
+              {mapLabels.local}: {mapPoints.filter((point) => point.properties?.source === "GreenLens DZ").length}
+              {" · "}{mapLabels.global}: {mapPoints.filter((point) => point.properties?.source === "GBIF").length}
+            </p>}
+            {!mapLoading && mapPoints.length === 0 && <p className="muted small">{mapLabels.empty}</p>}
+            <p className="muted small">{mapLabels.note}</p>
+          </section>
+        </>
       )}
       <p className="note">{t("res_disclaimer")}</p>
       {msg && <p className="ok">{msg}</p>}
       {user && data.images_kept && <button className="btn btn-ghost" onClick={deleteImages}>{t("res_delete_images")}</button>}
-      {reporting
-        ? <ReportForm jobId={data.job_id} onDone={() => { setReporting(false); setMsg(t("rep_sent")); }} />
-        : <button className="btn btn-ghost" onClick={() => setReporting(true)}>{t("res_report")}</button>}
+      {feedbackOpen ? <FeedbackForm jobId={data.job_id} onDone={() => { setFeedbackOpen(false); setMsg(t("rep_sent")); }} />
+        : <button className="btn btn-ghost wide" onClick={() => setFeedbackOpen(true)}>{t("res_feedback")}</button>}
     </div>
   );
 }

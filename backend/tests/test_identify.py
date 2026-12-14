@@ -9,7 +9,7 @@ from sqlalchemy import select
 from app.core.config import get_settings
 from app.db.models import IdentificationJob
 from app.main import app
-from app.services.provider import Candidate, PlantNetProvider, ProviderError, ProviderResult, get_provider
+from app.services.provider import (Candidate, CloudflareLlamaVisionProvider, HybridPlantProvider, PlantNetProvider, ProviderError, ProviderResult, get_provider)
 from tests.test_auth import auth, full_signup
 from tests.test_plants import P, ready_plant, team
 
@@ -72,7 +72,7 @@ def test_guest_identify_top3_with_levels(client, provider, session_factory):
     r = post(client, data={"lang": "fr", "organs": ["leaf", "flower"]})
     assert r.status_code == 200
     j = r.json()
-    assert [c["level"] for c in j["candidates"]] == ["high", "low", "low"]
+    assert [c["level"] for c in j["candidates"]] == ["high"]
     assert j["certain"] is True and j["disclaimer_key"]
     assert provider.calls[0][1] == ["leaf", "flower"]
     with session_factory() as db:
@@ -81,6 +81,9 @@ def test_guest_identify_top3_with_levels(client, provider, session_factory):
 
 
 def test_uncertain_result_message(client, provider):
+    provider.result = ProviderResult([Candidate("Olea europaea", 0.5)], "v")
+    mid = post(client).json()
+    assert mid["certain"] is False and mid["candidates"] == []
     provider.result = ProviderResult([Candidate("Olea europaea", 0.2)], "v")
     j = post(client).json()
     assert j["certain"] is False and j["message_key"] == "result_uncertain_try_clearer_photos"
@@ -96,8 +99,8 @@ def test_database_match_only_for_published(client, sender, session_factory, prov
     client.post(f"{P}/sources/{sid}/verify", headers=auth(rv))
     assert client.post(f"{P}/plants/{pid}/publish", headers=auth(rv)).status_code == 200
     c = post(client).json()["candidates"]
+    assert len(c) == 1
     assert c[0]["in_database"] is True and c[0]["plant_id"] == pid
-    assert c[1]["in_database"] is False and c[1]["plant_id"] is None
 
 
 def test_validation_errors(client, provider):
@@ -189,6 +192,61 @@ def test_plantnet_response_parsing_and_errors(monkeypatch):
         assert e.value.code == expect
     p = PlantNetProvider(transport=httpx.MockTransport(lambda r: httpx.Response(404)))
     assert p.identify([png()], ["auto"], "fr").candidates == []
+
+
+
+def test_llama_vision_reads_image_and_returns_scientific_name(monkeypatch):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "cloudflare_account_id", "test-account")
+    monkeypatch.setattr(settings, "cloudflare_api_token", type(settings.secret_key)("test-token"))
+    monkeypatch.setattr(settings, "llama_vision_enabled", True)
+    monkeypatch.setattr(settings, "llama_license_accepted", True)
+    seen = {}
+
+    def handler(request: httpx.Request):
+        seen["url"] = str(request.url)
+        seen["authorization"] = request.headers.get("authorization")
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(
+            200,
+            json={"result": {"response": '{"is_plant": true, "scientific_name": "Olea europaea"}'}},
+        )
+
+    vision = CloudflareLlamaVisionProvider(transport=httpx.MockTransport(handler))
+    assert vision.identify(png()) == "Olea europaea"
+    assert "/ai/run/@cf/meta/llama-3.2-11b-vision-instruct" in seen["url"]
+    assert seen["authorization"] == "Bearer test-token"
+    image_part = seen["body"]["messages"][0]["content"][1]
+    assert image_part["type"] == "image_url"
+    assert image_part["image_url"]["url"].startswith("data:image/jpeg;base64,")
+
+
+def test_hybrid_provider_requires_plantnet_llama_species_agreement():
+    class StubPlantNet:
+        name = "plantnet"
+
+        def identify(self, images, organs, lang):
+            return ProviderResult([Candidate("Olea europaea", 0.93, "Oleaceae")], "plantnet-test")
+
+    class StubLlama:
+        def __init__(self, name):
+            self.name = name
+
+        def identify(self, image):
+            return self.name
+
+    agreed = HybridPlantProvider(plantnet=StubPlantNet(), llama=StubLlama("Olea europaea"))
+    result = agreed.identify([png()], ["leaf"], "fr")
+    assert len(result.candidates) == 1
+    assert result.model_version.endswith("+llama-3.2-11b-vision")
+
+    disagreed = HybridPlantProvider(plantnet=StubPlantNet(), llama=StubLlama("Olea cuspidata"))
+    result = disagreed.identify([png()], ["leaf"], "fr")
+    assert result.candidates == []
+
+    unclear = HybridPlantProvider(plantnet=StubPlantNet(), llama=StubLlama(None))
+    result = unclear.identify([png()], ["leaf"], "fr")
+    assert result.candidates == []
 
 
 def test_reports_and_admin_monitoring(client, sender, session_factory, provider, uploads):

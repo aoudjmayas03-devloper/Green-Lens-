@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { HashRouter, NavLink, Route, Routes, Link } from "react-router-dom";
 import { AuthProvider } from "./auth.jsx";
 import { LANGS, LangProvider, useI18n } from "./i18n.jsx";
@@ -15,18 +16,24 @@ import Credits from "./Credits.jsx";
 
 function Header() {
   const { lang, setLang } = useI18n();
+  const [languageOpen, setLanguageOpen] = useState(false);
+  const languageCodes = { ar: "AR", fr: "FR", en: "ENG" };
+  const languageFlags = { ar: "🇩🇿", fr: "🇫🇷", en: "🇬🇧" };
   return (
     <header className="topbar">
       <Link to="/" className="brand" aria-label="GreenLens DZ">
         <Logo size={26} />
         <span>GreenLens DZ</span>
       </Link>
-      <div className="langs" role="group" aria-label="language">
-        {LANGS.map((l) => (
-          <button key={l} className={l === lang ? "on" : ""} onClick={() => setLang(l)} aria-pressed={l === lang}>
-            {l.toUpperCase()}
-          </button>
-        ))}
+      <div className="language-picker">
+        <button className="language-current" type="button" aria-expanded={languageOpen} aria-label="Choose language" onClick={() => setLanguageOpen((open) => !open)}>
+          <span>{languageFlags[lang]}</span><strong>{languageCodes[lang]}</strong><span aria-hidden="true">⌄</span>
+        </button>
+        {languageOpen && <div className="language-menu" role="menu">
+          {LANGS.map((l) => <button key={l} type="button" role="menuitem" className={l === lang ? "selected" : ""} onClick={() => { setLang(l); setLanguageOpen(false); }}>
+            <span>{languageFlags[l]}</span><strong>{languageCodes[l]}</strong>
+          </button>)}
+        </div>}
       </div>
     </header>
   );

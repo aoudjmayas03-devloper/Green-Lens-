@@ -19,7 +19,7 @@ from app.services.storage import LocalStorage, get_storage
 router = APIRouter(prefix="/identifications", tags=["identify"])
 
 ORGANS = {"auto", "leaf", "flower", "fruit", "bark", "habit", "other"}
-HTTP_FOR = {"ai_timeout": 504, "ai_quota": 503, "ai_unreachable": 502, "ai_error": 502}
+HTTP_FOR = {"ai_timeout": 504, "ai_quota": 503, "ai_unreachable": 502, "ai_error": 502, "ai_not_configured": 503}
 MAX_REQUEST_BYTES = 45_000_000
 
 
@@ -36,9 +36,10 @@ def _owned_job(db: Session, job_id: uuid.UUID, ctx: AuthContext) -> Identificati
 
 
 def _public(job: IdentificationJob) -> dict:
-    cands = job.candidates or []
-    top = cands[0]["score"] if cands else 0.0
-    certain = bool(cands) and top >= get_settings().ident_medium
+    stored_candidates = job.candidates or []
+    top = stored_candidates[0]["score"] if stored_candidates else 0.0
+    certain = bool(stored_candidates) and top >= get_settings().ident_high
+    cands = stored_candidates[:1] if certain else []
     return {
         "job_id": str(job.id),
         "status": job.status,
@@ -108,7 +109,8 @@ def identify(
     job.duration_ms = int((time.monotonic() - t0) * 1000)
     job.model_version = result.model_version
 
-    names = [c.scientific_name.lower() for c in result.candidates]
+    candidates = result.candidates[:1]
+    names = [c.scientific_name.lower() for c in candidates]
     matched: dict[str, uuid.UUID] = {}
     if names:
         rows = db.execute(
@@ -130,10 +132,10 @@ def identify(
             else None,
             "research": research.get(c.scientific_name.lower()),
         }
-        for c in result.candidates
+        for c in candidates
     ]
-    top = result.candidates[0].score if result.candidates else 0.0
-    job.status = "succeeded" if top >= s.ident_medium else "uncertain"
+    top = candidates[0].score if candidates else 0.0
+    job.status = "succeeded" if top >= s.ident_high else "uncertain"
     if keep:
         keys = []
         for i, data in enumerate(clean):
