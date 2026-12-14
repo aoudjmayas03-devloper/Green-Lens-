@@ -116,7 +116,7 @@ dd { margin: 0; }
 
 .bottomnav {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 640px; z-index: 30;
-  display: grid; grid-template-columns: repeat(4, 1fr); align-items: end;
+  display: grid; grid-template-columns: repeat(3, 1fr); align-items: end;
   padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: rgba(8, 22, 15, .96);
   backdrop-filter: blur(10px); border-top: 1px solid var(--line);
 }
