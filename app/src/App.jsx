@@ -7,7 +7,6 @@ import { Icon, Logo } from "./ui.jsx";
 import Home from "./Home.jsx";
 import Scan from "./Scan.jsx";
 import Result from "./Result.jsx";
-import Plants from "./Plants.jsx";
 import PlantDetail from "./PlantDetail.jsx";
 import MapPage from "./MapPage.jsx";
 import Account from "./Account.jsx";
@@ -40,7 +39,6 @@ function BottomNav() {
   return (
     <nav className="bottomnav" aria-label="main">
       <NavLink to="/" end className={cls}><Icon name="home" /><span>{t("nav_home")}</span></NavLink>
-      <NavLink to="/plants" className={cls}><Icon name="book" /><span>{t("nav_plants")}</span></NavLink>
       <NavLink to="/scan" className="nav-scan" aria-label={t("nav_scan")}>
         <span className="lens"><span className="lens-dot" /></span>
         <span className="scan-label">{t("nav_scan")}</span>
@@ -64,7 +62,6 @@ export default function App() {
                 <Route path="/scan" element={<Scan />} />
                 <Route path="/result" element={<Result />} />
                 <Route path="/result/:id" element={<Result />} />
-                <Route path="/plants" element={<Plants />} />
                 <Route path="/plants/:id" element={<PlantDetail />} />
                 <Route path="/map" element={<MapPage />} />
                 <Route path="/account" element={<Account />} />
