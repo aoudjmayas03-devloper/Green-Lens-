@@ -42,7 +42,7 @@ class PlantNetProvider:
         params = {
             "api-key": s.plantnet_api_key.get_secret_value(),
             "lang": lang,
-            "nb-results": 3,
+            "nb-results": 1,
         }
         url = f"{s.plantnet_base_url}/v2/identify/{s.plantnet_project}"
         try:
@@ -61,7 +61,7 @@ class PlantNetProvider:
         try:
             data = r.json()
             cands = []
-            for item in data.get("results", [])[:3]:
+            for item in data.get("results", [])[:1]:
                 sp = item["species"]
                 fam = (sp.get("family") or {}).get("scientificNameWithoutAuthor")
                 cands.append(
