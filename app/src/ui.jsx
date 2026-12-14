@@ -63,7 +63,7 @@ export function MapView({ points, onPick, height = 320 }) {
   const layer = useRef(null);
 
   useEffect(() => {
-    const m = L.map(el.current).setView([28.0, 2.6], 5);
+    const m = L.map(el.current).setView([20, 0], 2);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 18,
       attribution: "© OpenStreetMap contributors",
