@@ -101,7 +101,7 @@ const D = {
     rep_image: "Photo (optional)", rep_send: "Send report", rep_sent: "Thanks, your report was received.",
     pl_title: "Encyclopedia", pl_search: "Scientific, Arabic, French or English name", pl_empty: "No published plants match yet.", pl_more: "Show more",
     pl_family: "Family", pl_habit: "Habit", pl_origin: "Origin", pl_habitat: "Habitat", pl_flowering: "Flowering", pl_names: "Names", pl_sources: "Sources",
-    pl_images: "Images", pl_map: "Distribution", pl_map_local: "GreenLens DZ points", pl_map_global: "GBIF observations", pl_map_note: "Points are recorded observations, not the complete distribution range. " pl_verified: "Scientifically reviewed", pl_reviewed_on: "Reviewed on", pl_disclaimer: "Encyclopedic information for reference only. Not medical advice and not an edibility judgment.",
+    pl_images: "Images", pl_map: "Distribution", pl_map_local: "GreenLens DZ points", pl_map_global: "GBIF observations", pl_map_note: "Points are recorded observations, not the complete distribution range.", pl_verified: "Scientifically reviewed", pl_reviewed_on: "Reviewed on", pl_disclaimer: "Encyclopedic information for reference only. Not medical advice and not an edibility judgment.",
     pl_license: "License", fav_add: "Add to favorites", fav_remove: "Remove from favorites", pl_login_fav: "Sign in to use favorites.",
     origin_native: "Native", origin_endemic: "Endemic", origin_introduced: "Introduced", origin_naturalized: "Naturalized", origin_cultivated: "Cultivated", origin_unknown: "Unspecified",
     habit_tree: "Tree", habit_shrub: "Shrub", habit_herb: "Herb", habit_grass: "Grass", habit_climber: "Climber", habit_succulent: "Succulent", habit_aquatic: "Aquatic", habit_other: "Other",
