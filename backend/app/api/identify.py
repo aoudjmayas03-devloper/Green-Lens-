@@ -38,7 +38,7 @@ def _owned_job(db: Session, job_id: uuid.UUID, ctx: AuthContext) -> Identificati
 def _public(job: IdentificationJob) -> dict:
     cands = job.candidates or []
     top = cands[0]["score"] if cands else 0.0
-    certain = bool(cands) and top >= get_settings().ident_medium
+    certain = bool(cands) and top >= get_settings().ident_high
     return {
         "job_id": str(job.id),
         "status": job.status,
