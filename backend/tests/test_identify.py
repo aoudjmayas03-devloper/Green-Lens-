@@ -81,6 +81,9 @@ def test_guest_identify_top3_with_levels(client, provider, session_factory):
 
 
 def test_uncertain_result_message(client, provider):
+    provider.result = ProviderResult([Candidate("Olea europaea", 0.5)], "v")
+    mid = post(client).json()
+    assert mid["certain"] is False and mid["candidates"] == []
     provider.result = ProviderResult([Candidate("Olea europaea", 0.2)], "v")
     j = post(client).json()
     assert j["certain"] is False and j["message_key"] == "result_uncertain_try_clearer_photos"
