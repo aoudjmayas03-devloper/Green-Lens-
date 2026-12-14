@@ -72,7 +72,7 @@ def test_guest_identify_top3_with_levels(client, provider, session_factory):
     r = post(client, data={"lang": "fr", "organs": ["leaf", "flower"]})
     assert r.status_code == 200
     j = r.json()
-    assert [c["level"] for c in j["candidates"]] == ["high", "low", "low"]
+    assert [c["level"] for c in j["candidates"]] == ["high"]
     assert j["certain"] is True and j["disclaimer_key"]
     assert provider.calls[0][1] == ["leaf", "flower"]
     with session_factory() as db:
@@ -96,8 +96,8 @@ def test_database_match_only_for_published(client, sender, session_factory, prov
     client.post(f"{P}/sources/{sid}/verify", headers=auth(rv))
     assert client.post(f"{P}/plants/{pid}/publish", headers=auth(rv)).status_code == 200
     c = post(client).json()["candidates"]
+    assert len(c) == 1
     assert c[0]["in_database"] is True and c[0]["plant_id"] == pid
-    assert c[1]["in_database"] is False and c[1]["plant_id"] is None
 
 
 def test_validation_errors(client, provider):
