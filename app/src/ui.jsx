@@ -81,11 +81,22 @@ export function MapView({ points, onPick, height = 320 }) {
     (points || []).forEach((f) => {
       const [lon, lat] = f.geometry.coordinates;
       const p = f.properties || {};
+      const isGbif = p.source === "GBIF";
       const marker = L.circleMarker([lat, lon], {
-        radius: 8, color: "#a6e8a0", weight: 2, fillColor: "#3fae63", fillOpacity: 0.85,
+        radius: isGbif ? 6 : 8,
+        color: isGbif ? "#93c5fd" : "#a6e8a0",
+        weight: 2,
+        fillColor: isGbif ? "#2563eb" : "#3fae63",
+        fillOpacity: 0.85,
       }).addTo(g);
       const tip = document.createElement("span");
-      tip.textContent = [p.name, p.scientific_name, p.region].filter(Boolean).join(" — ");
+      tip.textContent = [
+        p.name,
+        p.scientific_name,
+        p.region,
+        p.year,
+        isGbif ? "GBIF" : "GreenLens DZ",
+      ].filter(Boolean).join(" — ");
       marker.bindTooltip(tip);
       if (onPick) marker.on("click", () => onPick(p));
       pts.push([lat, lon]);
