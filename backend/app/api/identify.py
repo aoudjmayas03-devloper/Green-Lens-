@@ -19,7 +19,7 @@ from app.services.storage import LocalStorage, get_storage
 router = APIRouter(prefix="/identifications", tags=["identify"])
 
 ORGANS = {"auto", "leaf", "flower", "fruit", "bark", "habit", "other"}
-HTTP_FOR = {"ai_timeout": 504, "ai_quota": 503, "ai_unreachable": 502, "ai_error": 502}
+HTTP_FOR = {"ai_timeout": 504, "ai_quota": 503, "ai_unreachable": 502, "ai_error": 502, "ai_not_configured": 503}
 MAX_REQUEST_BYTES = 45_000_000
 
 
