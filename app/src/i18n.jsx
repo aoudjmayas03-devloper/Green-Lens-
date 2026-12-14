@@ -24,7 +24,7 @@ const D = {
     pl_license: "الترخيص", fav_add: "أضف للمفضلة", fav_remove: "إزالة من المفضلة", pl_login_fav: "سجّل الدخول لاستعمال المفضلة.",
     origin_native: "أصلي", origin_endemic: "متوطّن", origin_introduced: "مُدخَل", origin_naturalized: "متأقلم", origin_cultivated: "مزروع", origin_unknown: "غير محدد",
     habit_tree: "شجرة", habit_shrub: "شجيرة", habit_herb: "عشبة", habit_grass: "نجيل", habit_climber: "متسلّق", habit_succulent: "عصاريّ", habit_aquatic: "مائي", habit_other: "آخر",
-    map_title: "توزّع النباتات حول العالم", map_intro: "استكشف مواقع انتشار النباتات المسجّلة في قاعدة البيانات. اضغط على نقطة لعرض معلومات النبات.", map_search: "ابحث عن نبات بالاسم العلمي أو الشائع", map_points_note: "مواقع مسجّلة في قاعدة البيانات", map_empty: "لا توجد مواقع توزيع مسجّلة لهذا البحث بعد."
+    map_title: "توزّع النباتات حول العالم", map_intro: "استكشف مواقع انتشار النباتات المسجّلة في قاعدة البيانات. اضغط على نقطة لعرض معلومات النبات.", map_search: "ابحث عن نبات بالاسم العلمي أو الشائع", map_points_note: "مواقع مسجّلة في قاعدة البيانات", map_empty: "لا توجد مواقع توزيع مسجّلة لهذا البحث بعد.",
     acc_title: "حسابي", login: "دخول", register: "إنشاء حساب", email: "البريد الإلكتروني", password: "كلمة المرور", password_hint: "10 أحرف على الأقل",
     language: "اللغة", otp_title: "أدخل رمز التحقق", otp_sent: "أرسلنا رمزًا من 6 أرقام إلى {email}. صلاحيته 5 دقائق.", otp_code: "الرمز", otp_verify: "تأكيد",
     otp_resend: "إعادة إرسال الرمز", otp_left: "الوقت المتبقي: {time}", otp_expired: "انتهت صلاحية الرمز. أعد إرسال رمز جديد.",
@@ -102,7 +102,7 @@ const D = {
     pl_license: "License", fav_add: "Add to favorites", fav_remove: "Remove from favorites", pl_login_fav: "Sign in to use favorites.",
     origin_native: "Native", origin_endemic: "Endemic", origin_introduced: "Introduced", origin_naturalized: "Naturalized", origin_cultivated: "Cultivated", origin_unknown: "Unspecified",
     habit_tree: "Tree", habit_shrub: "Shrub", habit_herb: "Herb", habit_grass: "Grass", habit_climber: "Climber", habit_succulent: "Succulent", habit_aquatic: "Aquatic", habit_other: "Other",
-    map_title: "Global plant distribution", map_intro: "Explore plant locations recorded in the database. Select a point to view plant information.", map_search: "Search plants by scientific or common name", map_points_note: "locations recorded in the database", map_empty: "No distribution locations are recorded for this search yet."
+    map_title: "Global plant distribution", map_intro: "Explore plant locations recorded in the database. Select a point to view plant information.", map_search: "Search plants by scientific or common name", map_points_note: "locations recorded in the database", map_empty: "No distribution locations are recorded for this search yet.",
     acc_title: "My account", login: "Sign in", register: "Create account", email: "Email", password: "Password", password_hint: "At least 10 characters",
     language: "Language", otp_title: "Enter the code", otp_sent: "A 6-digit code was sent to {email}. Valid for 5 minutes.", otp_code: "Code", otp_verify: "Confirm",
     otp_resend: "Resend code", otp_left: "Time left: {time}", otp_expired: "Code expired. Request a new one.",
