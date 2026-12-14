@@ -14,7 +14,7 @@ export default function Home() {
         <h1>{t("home_title")}</h1>
         <p className="lead">{t("home_sub")}</p>
         <Link className="btn btn-sun" to="/scan">{t("home_cta")}</Link>
-        <form className="searchrow" onSubmit={(e) => { e.preventDefault(); nav(`/plants?q=${encodeURIComponent(q)}`); }}>
+        <form className="searchrow" onSubmit={(e) => { e.preventDefault(); nav(`/map?q=${encodeURIComponent(q)}`); }}>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("home_search")} aria-label={t("home_search")} />
         </form>
         <p className="note">{t("home_note")}</p>
