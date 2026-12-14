@@ -14,7 +14,22 @@ cp .env.example .env
 - `POSTGRES_PASSWORD` وكلمة المرور داخل `DATABASE_URL` (نفس القيمة).
 - `SECRET_KEY`: ولّدها بـ `python -c "import secrets;print(secrets.token_urlsafe(48))"`.
 - **البريد (Brevo):** أنشئ حسابًا مجانيًا، وثّق بريد المرسِل، ثم من صفحة SMTP & API خذ بيانات SMTP وضعها في `SMTP_USER` و`SMTP_PASSWORD` و`SMTP_FROM`. (تأكد من `SMTP_HOST` و`SMTP_PORT` من لوحة Brevo.)
-- **التعرف:** أنشئ مفتاحًا مجانيًا من my.plantnet.org وضعه في `PLANTNET_API_KEY`.
+- **التعرف الأساسي:** أنشئ مفتاحًا من Pl@ntNet وضعه في `PLANTNET_API_KEY`.
+
+### إضافة Llama 3.2 Vision (اختيارية إلى حين إعداد Cloudflare)
+يستخدم GreenLens DZ نموذج `@cf/meta/llama-3.2-11b-vision-instruct` عبر Cloudflare Workers AI كمراجع بصري ثانٍ بجانب Pl@ntNet. لا يُعرض التعرف إلا إذا اتفق الاسمان العلميان على مستوى الجنس والنوع.
+
+1. أنشئ/استخدم حساب Cloudflare وافتح Workers AI.
+2. وافق بنفسك على Meta License وAcceptable Use Policy الخاصة بالنموذج قبل تفعيله.
+3. أنشئ API Token بصلاحية تشغيل Workers AI، وانسخ Account ID من لوحة Cloudflare.
+4. أضف في متغيرات بيئة خدمة **GreenLens backend نفسها** على Render:
+   - `CLOUDFLARE_ACCOUNT_ID`
+   - `CLOUDFLARE_API_TOKEN` (سرّي، لا تضعه في الواجهة أو GitHub)
+   - `LLAMA_LICENSE_ACCEPTED=true` بعد الموافقة الفعلية على الترخيص
+   - `LLAMA_VISION_ENABLED=true`
+5. اترك `LLAMA_VISION_MODEL` على القيمة الافتراضية ما لم تتغير وثائق Cloudflare.
+
+يظل التطبيق قادراً على العمل بـ Pl@ntNet فقط ما دام Llama غير مفعّل. عند تفعيله، يؤدي اختلاف النتيجتين أو غياب تأكيد واضح من Llama إلى إرجاع «لم يتم التعرف» بدلاً من تخمين نوع النبات. لا يضمن أي نموذج تعرفاً علمياً صحيحاً دائماً. قد تُفرض رسوم استخدام بحسب خطة Cloudflare والاستهلاك؛ راجع الأسعار قبل تفعيل الخدمة.
 
 ### الدخول عبر Google (اختياري)
 1. في console.cloud.google.com أنشئ مشروعًا مجانيًا ← APIs & Services ← OAuth consent screen (External) ← Credentials ← Create credentials ← **OAuth client ID** من نوع Web application.
