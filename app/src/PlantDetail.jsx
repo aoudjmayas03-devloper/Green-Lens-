@@ -11,6 +11,7 @@ export default function PlantDetail() {
   const { user } = useAuth();
   const [p, setP] = useState(null);
   const [dist, setDist] = useState(null);
+  const [gbifPoints, setGbifPoints] = useState([]);
   const [fav, setFav] = useState(false);
   const [err, setErr] = useState("");
 
@@ -19,6 +20,15 @@ export default function PlantDetail() {
     api(`/plants/${id}/distribution`).then(setDist).catch(() => {});
   }, [id]); // eslint-disable-line
 
+  useEffect(() => {
+    const name = p?.scientific_name;
+    if (!name || name.length < 3) return;
+    let active = true;
+    api(`/map/gbif?name=${encodeURIComponent(name)}&limit=200`)
+      .then((data) => { if (active) setGbifPoints(data.features || []); })
+      .catch(() => { if (active) setGbifPoints([]); });
+    return () => { active = false; };
+  }, [p?.scientific_name]);
   useEffect(() => {
     if (!user) { setFav(false); return; }
     api(`/favorites?lang=${lang}`).then((l) => setFav(l.some((f) => f.plant_id === id))).catch(() => {});
@@ -37,7 +47,10 @@ export default function PlantDetail() {
   const names = ["ar", "fr", "en", "ber"].map((l) => [l, p.names.filter((n) => n.lang === l)]).filter(([, a]) => a.length);
   const mainName = (p.names.find((n) => n.lang === lang && n.is_primary) || p.names.find((n) => n.lang === lang) || p.names[0])?.name;
   const months = (p.flowering_months || []).map((m) => new Intl.DateTimeFormat(lang, { month: "long" }).format(new Date(2024, m - 1, 1))).join("، ");
-  const points = dist ? dist.features.map((f) => ({ ...f, properties: { ...f.properties, scientific_name: p.scientific_name } })) : [];
+  const points = [
+    ...(dist ? dist.features.map((f) => ({ ...f, properties: { ...f.properties, scientific_name: p.scientific_name, source: "GreenLens DZ" } })) : []),
+    ...gbifPoints,
+  ];
 
   return (
     <div className="page">
@@ -87,6 +100,8 @@ export default function PlantDetail() {
         <section>
           <h3>{t("pl_map")}</h3>
           <MapView points={points} height={260} />
+          <p className="muted small">{t("pl_map_local")}: {points.filter((point) => point.properties?.source === "GreenLens DZ").length} · {t("pl_map_global")}: {points.filter((point) => point.properties?.source === "GBIF").length}</p>
+          <p className="muted small">{t("pl_map_note")}</p>
         </section>
       )}
       {dist && dist.regions.length > 0 && <p className="muted small">{dist.regions.join("، ")}</p>}
