@@ -96,11 +96,15 @@ export default function Result() {
     return () => { active = false; };
   }, [mapScientificName, lang]);
 
-  const mapLabels = lang === "ar"
-    ? { title: "خريطة رصد النبات", loading: "جارٍ تحميل مواقع الرصد…", empty: "لا توجد مواقع رصد جغرافية متاحة لهذا الاسم حالياً.", note: "النقاط تمثل سجلات رصد وليست حدود الانتشار الكامل للنبات.", local: "GreenLens DZ", global: "GBIF" }
-    : lang === "fr"
-      ? { title: "Carte des observations", loading: "Chargement des observations…", empty: "Aucune observation géographique disponible pour ce nom actuellement.", note: "Les points représentent des observations enregistrées, pas toute l’aire de répartition.", local: "GreenLens DZ", global: "GBIF" }
-      : { title: "Plant observation map", loading: "Loading observation locations…", empty: "No georeferenced observations are currently available for this name.", note: "Points represent recorded observations, not the complete distribution range.", local: "GreenLens DZ", global: "GBIF" };
+  const mapLabels = {
+    title: t("res_map_title"),
+    loading: t("res_map_loading"),
+    empty: t("res_map_empty"),
+    note: t("res_map_note"),
+    local: t("res_map_local"),
+    global: t("res_map_global"),
+  };
+
   const researchLabels = lang === "ar"
     ? { title: "تحقق من المصادر العلمية", accepted: "الاسم المقبول", family: "الفصيلة", rank: "الرتبة", algeria: "سجلات الرصد في الجزائر", unavailable: "تعذر جلب البيانات الآن؛ يمكنك فتح المصادر للبحث." }
     : lang === "fr"
