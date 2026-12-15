@@ -83,7 +83,7 @@ input[type="checkbox"] { width: auto; margin-inline-end: 8px; }
 .list, .cands, .sessions, .sources, .thumbs { list-style: none; padding: 0; margin: 0; }
 .row-card { display: flex; flex-direction: column; gap: 2px; color: var(--text); text-decoration: none; }
 .row-card .name { font-weight: 600; }
-.cand.top { border-color: var(--lichen); }
+.cand.top { border-color: var(--lichen); text-align: end; }
 .result-empty { text-align: start; }
 .result-empty h3 { margin-top: 0; }
 .full-report h4 { margin: 14px 0 6px; }
