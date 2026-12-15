@@ -248,7 +248,7 @@ def test_hybrid_provider_selects_highest_confidence_from_both_engines():
             self.score = score
 
         def identify(self, image):
-            return Candidate(self.name, self.score)
+            return Candidate(self.name, self.score) if self.name else None
 
     agreed = HybridPlantProvider(plantnet=StubPlantNet(), llama=StubLlama("Olea europaea"))
     result = agreed.identify([png()], ["leaf"], "fr")
