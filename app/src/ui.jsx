@@ -23,16 +23,16 @@ export function useRun() {
 }
 
 export function Logo({ size = 28 }) {
-  // Œil (lentille) dont l'iris contient une feuille.
+  // Silhouette botanique inspirée du sapin de Numidie (Abies numidica).
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M3 32C13 14 24 10 32 10s19 4 29 22C51 50 40 54 32 54S13 50 3 32z" fill="none" stroke="var(--lichen)" strokeWidth="3" strokeLinejoin="round" />
-      <circle cx="32" cy="32" r="15" fill="none" stroke="var(--lichen)" strokeWidth="1.8" opacity=".6" />
-      <g transform="rotate(-45 32 32)">
-        <path d="M21 32Q32 21 43 32Q32 43 21 32z" fill="var(--lichen)" />
-        <path d="M21 32L14.5 32" stroke="var(--lichen)" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M21 32L39 32" stroke="var(--bg)" strokeWidth="1.5" strokeLinecap="round" />
-      </g>
+      <path d="M32 5 22 19h6L17 32h8L11 47h17v10h8V47h17L39 32h8L36 19h6L32 5Z"
+        fill="var(--lichen)" stroke="var(--lichen)" strokeWidth="1.5"
+        strokeLinejoin="round" />
+      <path d="M32 17v34" fill="none" stroke="var(--bg)" strokeWidth="1.6"
+        strokeLinecap="round" opacity=".7" />
+      <path d="M23 31h18M19 45h26" fill="none" stroke="var(--bg)"
+        strokeWidth="1.4" strokeLinecap="round" opacity=".55" />
     </svg>
   );
 }
