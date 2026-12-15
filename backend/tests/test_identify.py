@@ -222,11 +222,12 @@ def test_llama_vision_reads_image_and_returns_scientific_name(monkeypatch):
         seen["body"] = json.loads(request.content)
         return httpx.Response(
             200,
-            json={"result": {"response": '{"is_plant": true, "scientific_name": "Olea europaea"}'}},
+            json={"result": {"response": '{"is_plant": true, "scientific_name": "Olea europaea", "confidence": 0.89}'}},
         )
 
     vision = CloudflareLlamaVisionProvider(transport=httpx.MockTransport(handler))
-    assert vision.identify(png()) == "Olea europaea"
+    assert vision.identify(png()).scientific_name == "Olea europaea"
+    assert vision.identify(png()).score == 0.89
     assert "/ai/run/@cf/meta/llama-3.2-11b-vision-instruct" in seen["url"]
     assert seen["authorization"] == "Bearer test-token"
     image_part = seen["body"]["messages"][0]["content"][1]
@@ -242,24 +243,30 @@ def test_hybrid_provider_requires_plantnet_llama_species_agreement():
             return ProviderResult([Candidate("Olea europaea", 0.93, "Oleaceae")], "plantnet-test")
 
     class StubLlama:
-        def __init__(self, name):
+        def __init__(self, name, score=0.88):
             self.name = name
+            self.score = score
 
         def identify(self, image):
-            return self.name
+            return Candidate(self.name, self.score)
 
     agreed = HybridPlantProvider(plantnet=StubPlantNet(), llama=StubLlama("Olea europaea"))
     result = agreed.identify([png()], ["leaf"], "fr")
     assert len(result.candidates) == 1
     assert result.model_version.endswith("+llama-3.2-11b-vision")
 
-    disagreed = HybridPlantProvider(plantnet=StubPlantNet(), llama=StubLlama("Olea cuspidata"))
-    result = disagreed.identify([png()], ["leaf"], "fr")
-    assert result.candidates == []
+    disagreed_lower = HybridPlantProvider(plantnet=StubPlantNet(), llama=StubLlama("Olea cuspidata", 0.72))
+    result = disagreed_lower.identify([png()], ["leaf"], "fr")
+    assert result.candidates[0].scientific_name == "Olea europaea"
+
+    disagreed_higher = HybridPlantProvider(plantnet=StubPlantNet(), llama=StubLlama("Olea cuspidata", 0.97))
+    result = disagreed_higher.identify([png()], ["leaf"], "fr")
+    assert result.candidates[0].scientific_name == "Olea cuspidata"
+    assert result.candidates[0].score == 0.97
 
     unclear = HybridPlantProvider(plantnet=StubPlantNet(), llama=StubLlama(None))
     result = unclear.identify([png()], ["leaf"], "fr")
-    assert result.candidates == []
+    assert result.candidates[0].scientific_name == "Olea europaea"
 
 
 def test_reports_and_admin_monitoring(client, sender, session_factory, provider, uploads):
