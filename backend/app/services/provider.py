@@ -81,7 +81,7 @@ class CloudflareLlamaVisionProvider:
     def __init__(self, transport: httpx.BaseTransport | None = None):
         self._transport = transport
 
-    def identify(self, image: bytes) -> str | None:
+    def identify(self, image: bytes) -> Candidate | None:
         s = get_settings()
         if not s.llama_vision_configured:
             raise ProviderError("ai_not_configured")
@@ -90,11 +90,13 @@ class CloudflareLlamaVisionProvider:
         prompt = (
             "You are assisting a botanical image identification system. Examine the plant in "
             "the attached image. Return ONLY valid JSON with exactly these keys: "
-            '{"is_plant": true or false, "scientific_name": "Genus species" or null}. '
+            '{"is_plant": true or false, "scientific_name": "Genus species" or null, "confidence": 0.0}. '
             "Use a binomial scientific name only when the visible features support a clear "
             "species-level identification. Do not guess. If the image is unclear, the subject "
             "is not a plant, or you cannot confidently distinguish the species, set "
-            '"scientific_name" to null. Do not include explanations or confidence percentages.'
+            '"scientific_name" to null. Also return confidence as a number from 0 to 1 '
+            "representing your estimated confidence in that exact species identification. "
+            "Return confidence 0 when scientific_name is null."
         )
         body = {
             "messages": [
@@ -149,20 +151,25 @@ class CloudflareLlamaVisionProvider:
             if not parsed.get("is_plant"):
                 return None
             name = parsed.get("scientific_name")
-            if not isinstance(name, str):
+            if not isinstance(name, str) or not name.strip():
                 return None
-            return name.strip() or None
+            confidence = float(parsed.get("confidence", 0))
+            if not 0 <= confidence <= 1:
+                return None
+            return Candidate(name.strip(), confidence)
         except (ValueError, TypeError, AttributeError):
             raise ProviderError("ai_error") from None
 
 
-def _species_key(name: str) -> tuple[str, str] | None:
+def _species_key(name: str | None) -> tuple[str, str] | None:
+    if not isinstance(name, str) or not name.strip():
+        return None
     words = re.findall(r"[a-z]+(?:-[a-z]+)?", name.casefold())
     return (words[0], words[1]) if len(words) >= 2 else None
 
 
 class HybridPlantProvider:
-    """PlantNet propose l'espèce ; Llama Vision doit la corroborer avant affichage."""
+    """Compare les avis PlantNet et Llama Vision et retient le score estimé le plus élevé."""
 
     def __init__(
         self,
@@ -174,22 +181,38 @@ class HybridPlantProvider:
         self.name = "plantnet+llama-3.2-vision" if llama else "plantnet"
 
     def identify(self, images: list[bytes], organs: list[str], lang: str) -> ProviderResult:
-        result = self.plantnet.identify(images, organs, lang)
-        if not result.candidates:
-            return result
-        if self.llama is None:
-            # Mode de continuité tant que les variables Cloudflare ne sont pas activées.
-            return result
+        plantnet_result = self.plantnet.identify(images, organs, lang)
+        llama_candidate = None
+        llama_version = None
+        if self.llama is not None and images:
+            try:
+                llama_candidate = self.llama.identify(images[0])
+                if llama_candidate is not None:
+                    llama_version = "llama-3.2-11b-vision"
+            except ProviderError:
+                # Llama is a second opinion; its outage must not disable PlantNet.
+                llama_candidate = None
 
-        llama_name = self.llama.identify(images[0])
-        plantnet_name = result.candidates[0].scientific_name
-        if not llama_name or _species_key(llama_name) != _species_key(plantnet_name):
-            return ProviderResult([], f"{result.model_version or 'plantnet'}+llama-unconfirmed")
-
-        return ProviderResult(
-            result.candidates[:1],
-            f"{result.model_version or 'plantnet'}+llama-3.2-11b-vision",
+        plantnet_candidate = (
+            plantnet_result.candidates[0] if plantnet_result.candidates else None
         )
+        available = [c for c in (plantnet_candidate, llama_candidate) if c is not None]
+        if not available:
+            return ProviderResult([], f"{plantnet_result.model_version or 'plantnet'}+llama-no-result")
+
+        # Both services provide model-estimated scores. They are not scientifically
+        # calibrated against each other; the higher estimate is used as requested.
+        winner = max(available, key=lambda candidate: candidate.score)
+        if plantnet_candidate and llama_candidate:
+            version = (
+                f"{plantnet_result.model_version or 'plantnet'}+llama-3.2-11b-vision"
+                f"-compared-{ 'agreement' if _species_key(plantnet_candidate.scientific_name) == _species_key(llama_candidate.scientific_name) else 'different' }"
+            )
+        elif llama_candidate:
+            version = f"llama-3.2-11b-vision-only"
+        else:
+            version = plantnet_result.model_version or "plantnet"
+        return ProviderResult([winner], version)
 
 
 def get_provider() -> HybridPlantProvider:

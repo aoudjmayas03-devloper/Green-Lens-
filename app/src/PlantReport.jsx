@@ -8,7 +8,7 @@ const COPY = {
   ar: {
     title: "التقرير النباتي المفصل", loading: "جارٍ جمع المعلومات والصور…",
     overview: "معلومات التصنيف", kingdom: "المملكة", phylum: "الشعبة", class: "الطائفة", order: "الرتبة", genus: "الجنس", species: "النوع", family: "الفصيلة", rank: "الرتبة التصنيفية",
-    confidence: "درجة تطابق الاسم في GBIF", algeria: "سجلات الرصد في الجزائر",
+    algeria: "سجلات الرصد في الجزائر",
     local: "معلومات موسوعة GreenLens DZ", habitat: "الموطن", habit: "الشكل النباتي",
     origin: "الأصل", flowering: "فترة الإزهار", names: "الأسماء المحلية واللغوية",
     images: "صور النبات", imageCredit: "المصدر والترخيص", sources: "مصادر موثوقة",
@@ -21,7 +21,7 @@ const COPY = {
   fr: {
     title: "Rapport botanique détaillé", loading: "Recherche des informations et des images…",
     overview: "Classification", kingdom: "Règne", phylum: "Embranchement", class: "Classe", order: "Ordre", genus: "Genre", species: "Espèce", family: "Famille", rank: "Rang taxonomique",
-    confidence: "Confiance de correspondance GBIF", algeria: "Observations en Algérie",
+    algeria: "Observations en Algérie",
     local: "Encyclopédie GreenLens DZ", habitat: "Habitat", habit: "Port",
     origin: "Origine", flowering: "Floraison", names: "Noms locaux et linguistiques",
     images: "Images de la plante", imageCredit: "Source et licence", sources: "Sources fiables",
@@ -34,7 +34,7 @@ const COPY = {
   en: {
     title: "Detailed botanical report", loading: "Collecting plant information and images…",
     overview: "Taxonomic overview", kingdom: "Kingdom", phylum: "Phylum", class: "Class", order: "Order", genus: "Genus", species: "Species", family: "Family", rank: "Taxonomic rank",
-    confidence: "GBIF name match confidence", algeria: "Recorded observations in Algeria",
+    algeria: "Recorded observations in Algeria",
     local: "GreenLens DZ encyclopedia", habitat: "Habitat", habit: "Growth form",
     origin: "Origin", flowering: "Flowering period", names: "Local and language names",
     images: "Plant images", imageCredit: "Source and license", sources: "Trusted sources",
@@ -167,7 +167,7 @@ export default function PlantReport() {
           {research?.genus && <><dt>{c.genus}</dt><dd><em>{research.genus}</em></dd></>}
           {research?.species && <><dt>{c.species}</dt><dd><em>{research.species}</em></dd></>}
           {research?.rank && <><dt>{c.rank}</dt><dd>{research.rank}</dd></>}
-          {research?.match_confidence != null && <><dt>{c.confidence}</dt><dd>{research.match_confidence}%</dd></>}
+
           {research?.algeria_occurrences != null && <><dt>{c.algeria}</dt><dd>{research.algeria_occurrences}</dd></>}
         </dl>
       </section>
