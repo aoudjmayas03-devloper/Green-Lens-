@@ -1,8 +1,9 @@
+import re
 import uuid
+from typing import Literal
 from urllib.parse import quote
 
 import httpx
-from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, or_, select
@@ -116,7 +117,6 @@ def plant_research(name: str = Query(min_length=3, max_length=200)):
                 if not value:
                     return None
                 # Commons metadata may contain HTML; keep the report text-only.
-                import re
                 return re.sub(r"<[^>]*>", "", str(value)).strip()[:500]
 
             title = page.get("title", "")
