@@ -26,7 +26,7 @@ function Header() {
       </Link>
       <div className="language-picker" role="group" aria-label="Choose language">
         {LANGS.map((l) => <button key={l} type="button" className={`language-option${l === lang ? " selected" : ""}`} aria-pressed={l === lang} aria-label={l === "ar" ? "العربية" : l === "fr" ? "Français" : "English"} onClick={() => setLang(l)}>
-          <span className="language-flag" aria-hidden="true">{languageFlags[l]}</span>
+          <span className="language-flag" aria-hidden="true">{languageFlags[l]}</span><strong>{l === "ar" ? "ARB" : l === "fr" ? "FR" : "ENG"}</strong>
         </button>)}
       </div>
     </header>
