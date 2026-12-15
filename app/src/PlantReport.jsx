@@ -7,7 +7,7 @@ import { Spinner } from "./ui.jsx";
 const COPY = {
   ar: {
     title: "التقرير النباتي المفصل", loading: "جارٍ جمع المعلومات والصور…",
-    overview: "معلومات التصنيف", family: "الفصيلة", rank: "الرتبة التصنيفية",
+    overview: "معلومات التصنيف", kingdom: "المملكة", phylum: "الشعبة", class: "الطائفة", order: "الرتبة", genus: "الجنس", species: "النوع", family: "الفصيلة", rank: "الرتبة التصنيفية",
     confidence: "درجة تطابق الاسم في GBIF", algeria: "سجلات الرصد في الجزائر",
     local: "معلومات موسوعة GreenLens DZ", habitat: "الموطن", habit: "الشكل النباتي",
     origin: "الأصل", flowering: "فترة الإزهار", names: "الأسماء المحلية واللغوية",
@@ -20,7 +20,7 @@ const COPY = {
   },
   fr: {
     title: "Rapport botanique détaillé", loading: "Recherche des informations et des images…",
-    overview: "Classification", family: "Famille", rank: "Rang taxonomique",
+    overview: "Classification", kingdom: "Règne", phylum: "Embranchement", class: "Classe", order: "Ordre", genus: "Genre", species: "Espèce", family: "Famille", rank: "Rang taxonomique",
     confidence: "Confiance de correspondance GBIF", algeria: "Observations en Algérie",
     local: "Encyclopédie GreenLens DZ", habitat: "Habitat", habit: "Port",
     origin: "Origine", flowering: "Floraison", names: "Noms locaux et linguistiques",
@@ -33,7 +33,7 @@ const COPY = {
   },
   en: {
     title: "Detailed botanical report", loading: "Collecting plant information and images…",
-    overview: "Taxonomic overview", family: "Family", rank: "Taxonomic rank",
+    overview: "Taxonomic overview", kingdom: "Kingdom", phylum: "Phylum", class: "Class", order: "Order", genus: "Genus", species: "Species", family: "Family", rank: "Taxonomic rank",
     confidence: "GBIF name match confidence", algeria: "Recorded observations in Algeria",
     local: "GreenLens DZ encyclopedia", habitat: "Habitat", habit: "Growth form",
     origin: "Origin", flowering: "Flowering period", names: "Local and language names",
@@ -159,7 +159,13 @@ export default function PlantReport() {
       <section className="card report-section">
         <h3>{c.overview}</h3>
         <dl>
-          {(research?.family || plant?.family) && <><dt>{c.family}</dt><dd>{research?.family || plant.family}</dd></>}
+          {research?.kingdom && <><dt>{c.kingdom}</dt><dd>{research.kingdom}</dd></>}
+          {research?.phylum && <><dt>{c.phylum}</dt><dd>{research.phylum}</dd></>}
+          {research?.class && <><dt>{c.class}</dt><dd>{research.class}</dd></>}
+          {research?.order && <><dt>{c.order}</dt><dd>{research.order}</dd></>}
+          {research?.family || plant?.family ? <><dt>{c.family}</dt><dd>{research?.family || plant.family}</dd></> : null}
+          {research?.genus && <><dt>{c.genus}</dt><dd><em>{research.genus}</em></dd></>}
+          {research?.species && <><dt>{c.species}</dt><dd><em>{research.species}</em></dd></>}
           {research?.rank && <><dt>{c.rank}</dt><dd>{research.rank}</dd></>}
           {research?.match_confidence != null && <><dt>{c.confidence}</dt><dd>{research.match_confidence}%</dd></>}
           {research?.algeria_occurrences != null && <><dt>{c.algeria}</dt><dd>{research.algeria_occurrences}</dd></>}
