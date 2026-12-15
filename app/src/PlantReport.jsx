@@ -53,6 +53,8 @@ export default function PlantReport() {
   const c = COPY[lang] || COPY.en;
   const [research, setResearch] = useState(null);
   const [plant, setPlant] = useState(null);
+  const [commonsImages, setCommonsImages] = useState([]);
+  const [imagesLoading, setImagesLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -74,8 +76,63 @@ export default function PlantReport() {
     return () => { active = false; };
   }, [scientificName, state?.plantId, lang]); // eslint-disable-line
 
-  const images = research?.images || [];
+  const images = research?.images?.length ? research.images : commonsImages;
   const primaryImage = plant?.images?.[0]?.url || images[0]?.thumbnail || images[0]?.url;
+
+  useEffect(() => {
+    let active = true;
+    if (!scientificName || research?.images?.length) {
+      setCommonsImages([]);
+      return () => { active = false; };
+    }
+    setImagesLoading(true);
+    const searchCommons = async (term) => {
+      const params = new URLSearchParams({
+        action: "query",
+        generator: "search",
+        gsrsearch: term,
+        gsrnamespace: "6",
+        gsrlimit: "8",
+        prop: "imageinfo",
+        iiprop: "url|extmetadata",
+        iiurlwidth: "1000",
+        format: "json",
+        origin: "*",
+      });
+      const response = await fetch("https://commons.wikimedia.org/w/api.php?" + params);
+      if (!response.ok) throw new Error("commons_unavailable");
+      const payload = await response.json();
+      return Object.values(payload?.query?.pages || []).map((page) => {
+        const info = page.imageinfo?.[0];
+        if (!info?.url) return null;
+        const metadata = info.extmetadata || {};
+        const plain = (key) => {
+          const raw = metadata[key]?.value;
+          return raw ? String(raw).replace(/<[^>]*>/g, "").trim().slice(0, 300) : null;
+        };
+        return {
+          title: page.title || scientificName,
+          url: info.url,
+          thumbnail: info.thumburl || info.url,
+          artist: plain("Artist"),
+          license: plain("LicenseShortName"),
+          source_url: "https://commons.wikimedia.org/wiki/" + encodeURIComponent((page.title || "").replaceAll(" ", "_")),
+        };
+      }).filter(Boolean);
+    };
+    (async () => {
+      try {
+        let found = await searchCommons('"' + scientificName + '"');
+        if (!found.length) found = await searchCommons(scientificName + " plant");
+        if (active) setCommonsImages(found);
+      } catch {
+        if (active) setCommonsImages([]);
+      } finally {
+        if (active) setImagesLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, [scientificName, research?.images?.length]);
   const acceptedName = research?.scientific_name || scientificName;
 
   return (
@@ -144,7 +201,8 @@ export default function PlantReport() {
       </section>}
 
       {!plant && !loading && <p className="muted small">{c.noLocal}</p>}
-      {!images.length && !loading && <p className="muted small">{c.noImage}</p>}
+      {!images.length && !loading && !imagesLoading && <p className="muted small">{c.noImage}</p>}
+      {imagesLoading && <p className="muted small">{c.loading}</p>}
 
       <section className="card report-section">
         <h3>{c.sources}</h3>
