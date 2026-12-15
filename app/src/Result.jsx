@@ -55,9 +55,6 @@ export default function Result() {
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [reportOpen, setReportOpen] = useState(false);
-  const [reportData, setReportData] = useState(null);
-  const [reportLoading, setReportLoading] = useState(false);
   const [mapPoints, setMapPoints] = useState([]);
   const [mapLoading, setMapLoading] = useState(false);
   const [mapAvailable, setMapAvailable] = useState(false);
@@ -94,14 +91,6 @@ export default function Result() {
     return () => { active = false; };
   }, [mapScientificName, lang]);
 
-  async function openReport() {
-    setReportOpen((open) => !open);
-    if (reportData || !candidate?.plant_id) return;
-    setReportLoading(true);
-    try { setReportData(await api(`/plants/${candidate.plant_id}`)); }
-    catch (error) { setErr(et(error)); }
-    finally { setReportLoading(false); }
-  }
 
   async function deleteImages() {
     try {
@@ -154,29 +143,13 @@ export default function Result() {
               </div>}
             </section>
           )}
-          <button className="btn btn-sun wide" type="button" onClick={openReport} aria-expanded={reportOpen}>{t("res_report_button")}</button>
-          {reportOpen && (
-            <section className="card full-report">
-              <h3>{t("res_report_title")}</h3>
-              {reportLoading ? <Spinner /> : reportData ? (
-                <>
-                  <p><strong>{t("pl_title")}:</strong> <em>{reportData.scientific_name}</em></p>
-                  {reportData.family && <p><strong>{t("pl_family")}:</strong> {reportData.family}</p>}
-                  {reportData.habit && <p><strong>{t("pl_habit")}:</strong> {t(`habit_${reportData.habit}`)}</p>}
-                  {reportData.origin_status && <p><strong>{t("pl_origin")}:</strong> {t(`origin_${reportData.origin_status}`)}</p>}
-                  {reportData.habitat && <p><strong>{t("pl_habitat")}:</strong> {reportData.habitat}</p>}
-                  {reportData.flowering_months?.length > 0 && <p><strong>{t("pl_flowering")}:</strong> {reportData.flowering_months.join(", ")}</p>}
-                  <h4>{t("pl_names")}</h4>
-                  {reportData.names?.map((item) => <p key={item.lang + item.name}><strong>{item.lang.toUpperCase()}:</strong> {item.name}{item.region ? ` — ${item.region}` : ""}{item.description ? ` · ${item.description}` : ""}</p>)}
-                  <h4>{t("pl_sources")}</h4>
-                  {reportData.sources?.length ? reportData.sources.map((source, index) => <p className="small" key={index}><strong>{source.title}</strong>{source.publisher ? ` — ${source.publisher}` : ""}{source.url ? <> · <a href={source.url} target="_blank" rel="noreferrer">{source.url}</a></> : ""}</p>) : <p className="muted small">{t("res_no_sources")}</p>}
-                  <p className="muted small">{t("pl_disclaimer")}</p>
-                </>
-              ) : <p className="muted small">{t("res_report_partial")}</p>}
-              {!candidate.plant_id && <p className="muted small">{t("res_report_partial")}</p>}
-              {candidate.plant_id && <Link className="btn btn-sm" to={`/plants/${candidate.plant_id}`}>{t("res_open_full_card")}</Link>}
-            </section>
-          )}
+          <Link
+            className="btn btn-sun wide report-link"
+            to={`/report/${encodeURIComponent(candidate.scientific_name)}`}
+            state={{ plantId: candidate.plant_id || null }}
+          >
+            {t("res_report_button")}
+          </Link>
           <section className="card" aria-label={mapLabels.title}>
             <h3>{mapLabels.title} · <em>{mapScientificName}</em></h3>
             {mapLoading && <p className="muted small">{mapLabels.loading}</p>}
