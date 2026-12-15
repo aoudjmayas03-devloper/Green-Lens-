@@ -1,7 +1,9 @@
+import re
 import uuid
+from typing import Literal
+from urllib.parse import quote
 
 import httpx
-from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, or_, select
@@ -16,6 +18,7 @@ from app.db.models import (
     Source,
 )
 from app.db.session import get_db
+from app.services.botanical_research import research_species
 
 router = APIRouter(prefix="/plants", tags=["plants"])
 Lang = Literal["ar", "fr", "en"]
@@ -74,6 +77,83 @@ def list_plants(
             }
         )
     return {"total": total, "items": items}
+
+
+@router.get("/research")
+def plant_research(name: str = Query(min_length=3, max_length=200)):
+    """Build a sourced plant report using GBIF, Kew/Google search links and Commons images."""
+    query = name.strip()
+    if len(query) < 3:
+        raise HTTPException(status_code=422, detail={"code": "name_too_short"})
+
+    taxonomy = research_species(query)
+    encoded = quote(query)
+    images = []
+    try:
+        response = httpx.get(
+            "https://commons.wikimedia.org/w/api.php",
+            params={
+                "action": "query",
+                "generator": "search",
+                "gsrsearch": f'filetype:bitmap "{query}"',
+                "gsrnamespace": 6,
+                "gsrlimit": 5,
+                "prop": "imageinfo",
+                "iiprop": "url|extmetadata",
+                "iiurlwidth": 1000,
+                "format": "json",
+            },
+            headers={"User-Agent": "GreenLensDZ/1.0 (botanical information viewer)"},
+            timeout=8.0,
+        )
+        response.raise_for_status()
+        pages = response.json().get("query", {}).get("pages", {})
+        for page in pages.values():
+            info = (page.get("imageinfo") or [{}])[0]
+            meta = info.get("extmetadata") or {}
+
+            def meta_text(key: str) -> str | None:
+                value = meta.get(key, {}).get("value")
+                if not value:
+                    return None
+                # Commons metadata may contain HTML; keep the report text-only.
+                return re.sub(r"<[^>]*>", "", str(value)).strip()[:500]
+
+            title = page.get("title", "")
+            images.append(
+                {
+                    "title": title,
+                    "url": info.get("url"),
+                    "thumbnail": info.get("thumburl") or info.get("url"),
+                    "license": meta_text("LicenseShortName"),
+                    "artist": meta_text("Artist"),
+                    "description": meta_text("ImageDescription"),
+                    "source_url": (
+                        "https://commons.wikimedia.org/wiki/"
+                        + quote(title.replace(" ", "_"), safe="()_")
+                    ),
+                }
+            )
+    except (httpx.HTTPError, ValueError, TypeError):
+        # Image search is optional; the report remains usable without it.
+        images = []
+
+    return {
+        "queried_name": query,
+        "scientific_name": taxonomy.get("accepted_name") or query,
+        "matched": taxonomy.get("matched", False),
+        "family": taxonomy.get("family"),
+        "rank": taxonomy.get("rank"),
+        "match_confidence": taxonomy.get("match_confidence"),
+        "algeria_occurrences": taxonomy.get("algeria_occurrences"),
+        "gbif_taxon_key": taxonomy.get("gbif_taxon_key"),
+        "images": images,
+        "google_search_url": f"https://www.google.com/search?q={encoded}+plant",
+        "google_images_url": f"https://www.google.com/search?tbm=isch&q={encoded}+plant",
+        "kew_search_url": f"https://powo.science.kew.org/results?q={encoded}",
+        "gbif_search_url": f"https://www.gbif.org/species/search?q={encoded}",
+        "sources": taxonomy.get("sources", []),
+    }
 
 
 @router.get("/{plant_id}")

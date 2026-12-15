@@ -83,7 +83,7 @@ input[type="checkbox"] { width: auto; margin-inline-end: 8px; }
 .list, .cands, .sessions, .sources, .thumbs { list-style: none; padding: 0; margin: 0; }
 .row-card { display: flex; flex-direction: column; gap: 2px; color: var(--text); text-decoration: none; }
 .row-card .name { font-weight: 600; }
-.cand.top { border-color: var(--lichen); }
+.cand.top { border-color: var(--lichen); text-align: end; }
 .result-empty { text-align: start; }
 .result-empty h3 { margin-top: 0; }
 .full-report h4 { margin: 14px 0 6px; }
@@ -142,3 +142,17 @@ dd { margin: 0; }
 
 .g-btn { margin: 8px 0; min-height: 44px; }
 .divider { text-align: center; }
+
+
+.report-link { display: block; text-align: center; }
+.report-hero { overflow: hidden; }
+.report-hero img { display: block; width: 100%; max-height: 340px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+.report-image-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.report-image-grid figure { min-width: 0; margin: 0; }
+.report-image-grid img { width: 100%; height: 130px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.report-image-grid figcaption { overflow-wrap: anywhere; }
+.report-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.report-links a { display: inline-block; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; background: var(--surface2); }
+.report-section h3 { margin-top: 0; }
+.report-meta { color: var(--muted); font-size: .82rem; }
+.report-title { text-align: start; overflow-wrap: anywhere; }
