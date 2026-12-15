@@ -125,7 +125,7 @@ export default function Result() {
             {candidate.family && <p className="muted small">{candidate.family}</p>}
             {candidate.in_database && candidate.plant_id
               ? <Link className="btn btn-sm" to={`/plants/${candidate.plant_id}`}>{t("res_view_card")}</Link>
-              : <p className="muted small">{t("res_not_in_db")}</p>}
+              : null}
           </section>
           {research && (
             <section className="card research">
