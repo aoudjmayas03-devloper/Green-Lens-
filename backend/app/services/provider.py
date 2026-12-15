@@ -196,7 +196,7 @@ def get_provider() -> HybridPlantProvider:
     s = get_settings()
     if not s.plantnet_api_key.get_secret_value():
         raise HTTPException(status_code=503, detail={"code": "ai_not_configured"})
-    if s.llama_vision_enabled and not s.llama_vision_configured:
-        raise HTTPException(status_code=503, detail={"code": "ai_not_configured"})
+    # Llama is optional: if its credentials or license settings are incomplete,
+    # keep the primary PlantNet identification service available.
     llama = CloudflareLlamaVisionProvider() if s.llama_vision_configured else None
     return HybridPlantProvider(llama=llama)
