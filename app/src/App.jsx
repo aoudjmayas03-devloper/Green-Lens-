@@ -17,7 +17,6 @@ import Credits from "./Credits.jsx";
 
 function Header() {
   const { lang, setLang } = useI18n();
-  const languageFlags = { ar: "🇩🇿", fr: "🇫🇷", en: "🇬🇧" };
   return (
     <header className="topbar">
       <Link to="/" className="brand" aria-label="GreenLens DZ">
@@ -26,7 +25,7 @@ function Header() {
       </Link>
       <div className="language-picker" role="group" aria-label="Choose language">
         {LANGS.map((l) => <button key={l} type="button" className={`language-option${l === lang ? " selected" : ""}`} aria-pressed={l === lang} aria-label={l === "ar" ? "العربية" : l === "fr" ? "Français" : "English"} onClick={() => setLang(l)}>
-          <span className="language-flag" aria-hidden="true">{languageFlags[l]}</span><strong>{l === "ar" ? "ARB" : l === "fr" ? "FR" : "ENG"}</strong>
+          <img className="language-flag-image" src={`https://flagcdn.com/w40/${l === "ar" ? "dz" : l === "fr" ? "fr" : "gb"}.png`} alt="" aria-hidden="true" /><strong>{l === "ar" ? "ARB" : l === "fr" ? "FR" : "ENG"}</strong>
         </button>)}
       </div>
     </header>
