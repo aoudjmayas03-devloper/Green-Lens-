@@ -23,6 +23,16 @@ def create_app() -> FastAPI:
         allow_credentials=False,
     )
 
+    @app.get("/", tags=["health"])
+    def root() -> dict[str, str]:
+        """Point d'entrée public : confirme que l'API est démarrée."""
+        return {
+            "service": "GreenLens DZ API",
+            "status": "ok",
+            "health": "/api/v1/health",
+            "readiness": "/api/v1/health/ready",
+        }
+
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
         response = await call_next(request)
