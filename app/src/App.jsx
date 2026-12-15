@@ -9,6 +9,7 @@ import Home from "./Home.jsx";
 import Scan from "./Scan.jsx";
 import Result from "./Result.jsx";
 import PlantDetail from "./PlantDetail.jsx";
+import PlantReport from "./PlantReport.jsx";
 import MapPage from "./MapPage.jsx";
 import { Favorites, History } from "./Lists.jsx";
 import Credits from "./Credits.jsx";
@@ -68,6 +69,7 @@ export default function App() {
                 <Route path="/result" element={<Result />} />
                 <Route path="/result/:id" element={<Result />} />
                 <Route path="/plants/:id" element={<PlantDetail />} />
+                <Route path="/report/:scientificName" element={<PlantReport />} />
                 <Route path="/map" element={<MapPage />} />
                 <Route path="/favorites" element={<Favorites />} />
                 <Route path="/history" element={<History />} />
