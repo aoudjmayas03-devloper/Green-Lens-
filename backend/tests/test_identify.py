@@ -170,6 +170,19 @@ def test_not_configured_returns_503(client):
     assert r.status_code == 503 and r.json()["detail"]["code"] == "ai_not_configured"
 
 
+def test_provider_falls_back_to_plantnet_when_llama_is_incomplete(monkeypatch):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "plantnet_api_key", type(settings.secret_key)("plantnet-test-key"))
+    monkeypatch.setattr(settings, "llama_vision_enabled", True)
+    monkeypatch.setattr(settings, "llama_license_accepted", True)
+    monkeypatch.setattr(settings, "cloudflare_account_id", "")
+    monkeypatch.setattr(settings, "cloudflare_api_token", type(settings.secret_key)(""))
+
+    provider = get_provider()
+    assert provider.llama is None
+    assert provider.name == "plantnet"
+
+
 def test_plantnet_response_parsing_and_errors(monkeypatch):
     monkeypatch.setattr(get_settings(), "plantnet_api_key", type(get_settings().secret_key)("k"))
     body = {"version": "2026-01", "results": [
