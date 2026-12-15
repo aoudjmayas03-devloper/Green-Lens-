@@ -161,7 +161,9 @@ class CloudflareLlamaVisionProvider:
             raise ProviderError("ai_error") from None
 
 
-def _species_key(name: str) -> tuple[str, str] | None:
+def _species_key(name: str | None) -> tuple[str, str] | None:
+    if not isinstance(name, str) or not name.strip():
+        return None
     words = re.findall(r"[a-z]+(?:-[a-z]+)?", name.casefold())
     return (words[0], words[1]) if len(words) >= 2 else None
 
