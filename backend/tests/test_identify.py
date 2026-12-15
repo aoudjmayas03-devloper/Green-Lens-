@@ -235,7 +235,7 @@ def test_llama_vision_reads_image_and_returns_scientific_name(monkeypatch):
     assert image_part["image_url"]["url"].startswith("data:image/jpeg;base64,")
 
 
-def test_hybrid_provider_requires_plantnet_llama_species_agreement():
+def test_hybrid_provider_selects_highest_confidence_from_both_engines():
     class StubPlantNet:
         name = "plantnet"
 
@@ -253,7 +253,7 @@ def test_hybrid_provider_requires_plantnet_llama_species_agreement():
     agreed = HybridPlantProvider(plantnet=StubPlantNet(), llama=StubLlama("Olea europaea"))
     result = agreed.identify([png()], ["leaf"], "fr")
     assert len(result.candidates) == 1
-    assert result.model_version.endswith("+llama-3.2-11b-vision")
+    assert "llama-3.2-11b-vision-compared-agreement" in result.model_version
 
     disagreed_lower = HybridPlantProvider(plantnet=StubPlantNet(), llama=StubLlama("Olea cuspidata", 0.72))
     result = disagreed_lower.identify([png()], ["leaf"], "fr")
