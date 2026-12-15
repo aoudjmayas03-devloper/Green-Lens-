@@ -17,7 +17,6 @@ import Credits from "./Credits.jsx";
 
 function Header() {
   const { lang, setLang } = useI18n();
-  const [languageOpen, setLanguageOpen] = useState(false);
   const languageCodes = { ar: "AR", fr: "FR", en: "ENG" };
   const languageFlags = { ar: "🇩🇿", fr: "🇫🇷", en: "🇬🇧" };
   return (
@@ -26,15 +25,10 @@ function Header() {
         <Logo size={26} />
         <span>GreenLens DZ</span>
       </Link>
-      <div className="language-picker">
-        <button className="language-current" type="button" aria-expanded={languageOpen} aria-label="Choose language" onClick={() => setLanguageOpen((open) => !open)}>
-          <span>{languageFlags[lang]}</span><strong>{languageCodes[lang]}</strong><span aria-hidden="true">⌄</span>
-        </button>
-        {languageOpen && <div className="language-menu" role="menu">
-          {LANGS.map((l) => <button key={l} type="button" role="menuitem" className={l === lang ? "selected" : ""} onClick={() => { setLang(l); setLanguageOpen(false); }}>
-            <span>{languageFlags[l]}</span><strong>{languageCodes[l]}</strong>
-          </button>)}
-        </div>}
+      <div className="language-picker" role="group" aria-label="Choose language">
+        {LANGS.map((l) => <button key={l} type="button" className={`language-option${l === lang ? " selected" : ""}`} aria-pressed={l === lang} aria-label={l === "ar" ? "العربية" : l === "fr" ? "Français" : "English"} onClick={() => setLang(l)}>
+          <span className="language-flag" aria-hidden="true">{languageFlags[l]}</span><strong>{languageCodes[l]}</strong>
+        </button>)}
       </div>
     </header>
   );
