@@ -46,6 +46,12 @@ def research_species(scientific_name: str) -> dict:
                     "accepted_name": match.get("scientificName") or match.get("canonicalName"),
                     "rank": match.get("rank"),
                     "family": match.get("family"),
+                    "kingdom": match.get("kingdom"),
+                    "phylum": match.get("phylum"),
+                    "class": match.get("class"),
+                    "order": match.get("order"),
+                    "genus": match.get("genus"),
+                    "species": match.get("species"),
                     "match_confidence": match.get("confidence"),
                     "gbif_taxon_key": taxon_key,
                     "sources": [
